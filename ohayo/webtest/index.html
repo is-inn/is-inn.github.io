@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head><meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>おはようボタン</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="./favicon.ico"/><script>
+// 埋め込みページでは alert/confirm が止まることがある → 画面内の帯で代わりに出す（confirm は「はい」扱い）
+(function(){var show=function(m,k){try{var d=document.createElement('div');d.textContent=(k?'['+k+'] ':'')+m;d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:100000;background:#222;color:#fff;font:14px/1.5 sans-serif;padding:10px 12px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(d);setTimeout(function(){d.remove()},4000);}catch(e){}};
+window.alert=function(m){show(String(m),'お知らせ')};window.confirm=function(m){show(String(m),'確認→はい');return true};})();
+</script></head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="./js/static/js/web/index-ec4a162a671314929854de6e1bb20cdb.js" defer></script>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b45309;color:#fff;font:12px/1.6 sans-serif;text-align:center;padding:2px 4px;pointer-events:none">テスト版（Web）：本番とはつながっていません。データはこのブラウザの中だけ</div></body>
+</html>

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /rooter/webtest/
+Disallow: /ohayo/webtest/
 
 Sitemap: https://is-inn.github.io/sitemap.xml
 Sitemap: https://is-inn.github.io/manabi-lp/sitemap.xml

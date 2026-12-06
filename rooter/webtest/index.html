@@ -1,0 +1,1975 @@
+<!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>rooter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: one-column phone app. Goals are playing cards; comments are a swipeable deck. The 裏 (harsh) side is its own fixed dark world. */
+:root{
+  --bg:#EDF0F6; --surface:#FFFFFF; --ink:#151A29; --muted:#5B6479; --line:#D3D9E6;
+  --edge:#151A29; --shadow:#151A29;
+  --sun:#FFC22E; --sun-2:#FFE08A; --sun-ink:#2B2000;
+  --blue:#2D55F0; --blue-soft:#E3E9FF; --ok:#16946A; --err:#C92A43;
+  --h-bg:#140F17; --h-card:#211825; --h-line:#3B2A40; --h-red:#FF4058; --h-text:#F5ECEF; --h-muted:#A7929F;
+  --f-display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1220; --surface:#181E30; --ink:#E8ECF6; --muted:#9AA3BA; --line:#2A3250;
+  --edge:#3A4468; --shadow:#04060C; --blue:#7D96FF; --blue-soft:#1E2850; --ok:#3CC891; --err:#FF6B80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1220; --surface:#181E30; --ink:#E8ECF6; --muted:#9AA3BA; --line:#2A3250;
+  --edge:#3A4468; --shadow:#04060C; --blue:#7D96FF; --blue-soft:#1E2850; --ok:#3CC891; --err:#FF6B80; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 110px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.display{font-family:var(--f-display);font-weight:400;letter-spacing:.01em}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px 14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:40px;border:2px solid var(--edge);border-radius:6px;background:var(--sun);box-shadow:3px 3px 0 var(--shadow);display:grid;place-items:center;font-family:var(--f-display);font-size:14px;color:var(--sun-ink);transform:rotate(-6deg)}
+.logo-icon{width:34px;height:34px;flex:none;border-radius:8px;display:block}
+.logo h1{font-family:var(--f-display);font-weight:400;font-size:22px}
+.stat{font-size:12px;color:var(--muted);text-align:right;line-height:1.3}
+.stat b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.lead{color:var(--muted);font-size:13px;margin:0 0 14px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 10px}
+.sec-h h2{font-size:17px}
+.sec-h small{color:var(--muted);font-size:12px}
+
+/* goal card in list */
+.glist{display:flex;flex-direction:column;gap:16px}
+.gcard{position:relative;text-align:left;width:100%;background:var(--surface);border:2px solid var(--edge);border-radius:18px;box-shadow:0 5px 0 var(--shadow);padding:16px 16px 14px 52px;display:flex;flex-direction:column;gap:10px;transition:transform .15s}
+.gcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shadow)}
+.gcard .idx{position:absolute;left:12px;top:14px;display:flex;flex-direction:column;align-items:center;font-family:var(--f-display);line-height:1;gap:4px;color:var(--blue);font-size:15px}
+.gcard .idx small{font-family:var(--f-body);font-weight:700;font-size:10px;color:var(--muted)}
+.gcard h3{font-size:17px;line-height:1.45}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.pill.cheer{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.pill.harsh{background:var(--h-bg);border-color:var(--h-line);color:var(--h-text)}
+.pill.sample{border-style:dashed}
+.pill svg{width:12px;height:12px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:28px 18px;text-align:center;color:var(--muted)}
+/* 目標の見本（RT-009） */
+.tpl-box{border:2px dashed var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.tpl-box h3{margin:0 0 4px;font-size:15px}
+.tpl-box p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.tpl-list{display:flex;flex-direction:column;gap:8px}
+.tpl-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 0 14px;-webkit-overflow-scrolling:touch}
+.tpl{flex:0 0 auto;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}
+.tpl-row .tpl{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+.tpl[aria-pressed="true"]{border-color:var(--edge)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--edge);border-radius:14px;padding:12px 18px;font-weight:700;background:var(--surface);box-shadow:0 4px 0 var(--shadow);transition:transform .1s,box-shadow .1s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--edge)}
+.btn.sun{background:var(--sun);color:var(--sun-ink)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--blue);font-weight:700;padding:6px 0}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:2px solid var(--edge);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.nav-in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted);padding:4px;position:relative}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab .badge{position:absolute;top:0;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--err);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.fab{width:60px;height:60px;border-radius:18px;border:2px solid var(--edge);background:var(--sun);color:var(--sun-ink);box-shadow:0 4px 0 var(--shadow);display:grid;place-items:center;margin-top:-26px;transform:rotate(-4deg)}
+.fab svg{width:28px;height:28px}
+
+/* detail */
+.back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;font-weight:700;color:var(--muted);padding:4px 0;margin-bottom:8px}
+.hero{background:var(--surface);border:2px solid var(--edge);border-radius:18px;padding:16px;box-shadow:0 5px 0 var(--shadow);margin-bottom:18px}
+.hero small{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em}
+.hero h2{font-size:21px;line-height:1.4;margin:4px 0 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin-bottom:16px}
+.seg button{border:0;border-radius:10px;padding:10px 6px;font-weight:700;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-selected="true"].c{background:var(--sun);color:var(--sun-ink)}
+.seg button[aria-selected="true"].h{background:var(--h-bg);color:var(--h-text)}
+.seg button svg{width:14px;height:14px}
+
+/* deck */
+.deck{position:relative;height:380px;margin:4px 6px 0}
+.dcard{position:absolute;inset:0;border:2px solid var(--edge);border-radius:20px;box-shadow:0 6px 0 var(--shadow);padding:22px 22px 20px;display:flex;flex-direction:column;
+  transform:translateY(calc(var(--d) * 12px)) scale(calc(1 - var(--d) * .045));transform-origin:50% 100%;z-index:calc(10 - var(--d));transition:transform .3s;touch-action:pan-y;user-select:none;cursor:grab}
+.dcard:not(.top){pointer-events:none}
+.dcard.top:active{cursor:grabbing}
+.dcard.cheer{background:var(--sun);color:var(--sun-ink)}
+.dcard.cheer:nth-child(odd):not(.top){background:var(--sun-2)}
+.dcard.feed{background:var(--surface);color:var(--ink);padding:18px}
+.dcard.harsh{background:var(--h-card);color:var(--h-text);border-color:var(--h-red);box-shadow:0 6px 0 #000}
+.corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:var(--f-display);font-size:18px;gap:3px}
+.corner span{font-size:12px;font-family:var(--f-body);font-weight:700;font-variant-numeric:tabular-nums}
+.corner.tl{top:14px;left:14px}
+.corner.br{bottom:14px;right:14px;transform:rotate(180deg)}
+.who{display:flex;align-items:center;gap:10px;margin:0 0 0 30px}
+.who b{display:block;font-size:14px;line-height:1.2}
+.who small{font-size:11px;opacity:.7}
+.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--c,#666);border:2px solid var(--edge);font-size:15px}
+.msg{flex:1;display:flex;align-items:center;font-size:24px;font-weight:700;line-height:1.5;margin:10px 4px;text-wrap:pretty}
+.dcard.harsh .msg{font-family:var(--f-display);font-weight:400;font-size:26px}
+.dcard.harsh .av{border-color:var(--h-red);background:#2E2131;color:var(--h-red)}
+.deck-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px}
+.deck-ctr{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:13px}
+.arrows{display:flex;gap:8px}
+.arrows .btn{padding:8px 14px}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.deck-end{position:absolute;inset:0;border:2px dashed var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;color:var(--muted)}
+.deck-end b{font-size:18px;color:var(--ink)}
+.waiting{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px}
+.dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 1px;animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.2}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-2deg)}40%{transform:translateX(10px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+/* feed card internals */
+.feed .owner{display:flex;align-items:center;gap:10px;margin-left:30px}
+.feed .owner b{font-size:14px;display:block;line-height:1.2}
+.feed .owner small{font-size:11px;color:var(--muted)}
+.feed h3{font-size:20px;line-height:1.45;margin:12px 2px 4px;flex:1;display:flex;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1.5px solid var(--edge);background:var(--surface);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--sun);color:var(--sun-ink)}
+.send-row{display:flex;gap:8px}
+.send-row input{flex:1;min-width:0;border:2px solid var(--edge);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.send-row .btn{padding:10px 14px;box-shadow:0 3px 0 var(--shadow)}
+.err{color:var(--err);font-size:12px;font-weight:700;min-height:18px;margin:4px 2px 0}
+.stamp{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-14deg) scale(2);opacity:0;border:4px solid var(--ok);color:var(--ok);font-family:var(--f-display);font-size:30px;padding:4px 16px;border-radius:10px;background:var(--surface);pointer-events:none;transition:all .25s cubic-bezier(.3,1.6,.6,1)}
+.stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}
+
+/* harsh zone (fixed dark look by design) */
+.harsh-zone{background:var(--h-bg);color:var(--h-text);border-radius:22px;padding:18px 14px 20px;border:2px solid var(--h-line)}
+.lock{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:18px 6px 8px}
+.lock-ico{width:84px;height:92px}
+.lock-ico .shackle{transition:transform .5s cubic-bezier(.5,-0.4,.4,1.6);transform-origin:70% 100%}
+.lock.open .shackle{transform:translateY(-14px) rotate(24deg)}
+.lock h3{font-family:var(--f-display);font-weight:400;font-size:22px}
+.lock p{margin:0;color:var(--h-muted);font-size:13px;max-width:30ch}
+.lock .count{font-family:var(--f-display);font-size:42px;color:var(--h-red);line-height:1}
+.agree{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--h-text);border-radius:8px;padding:4px 6px}
+.agree input{width:20px;height:20px;accent-color:var(--h-red)}
+.hold{position:relative;overflow:hidden;width:100%;max-width:300px;border:2px solid var(--h-red);background:transparent;color:var(--h-text);border-radius:14px;padding:14px;font-weight:700;--p:0}
+.hold::before{content:"";position:absolute;inset:0;background:var(--h-red);transform:scaleX(var(--p));transform-origin:left;z-index:0}
+.hold span{position:relative;z-index:1}
+.hold:disabled{opacity:.35;cursor:not-allowed}
+.harsh-zone .deck-ctr{color:var(--h-muted)}
+.harsh-zone .deck-end{border-color:var(--h-line);color:var(--h-muted)}
+.harsh-zone .deck-end b{color:var(--h-text)}
+.harsh-zone .hint{color:var(--h-muted)}
+.hbtn{background:var(--h-red);color:#1A0006;border:2px solid #000;border-radius:14px;padding:10px 16px;font-weight:700;box-shadow:0 4px 0 #000}
+.hbtn.ghost{background:transparent;color:var(--h-text);border-color:var(--h-line);box-shadow:none}
+.gauge{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:12px;font-weight:700;color:var(--h-muted)}
+.gauge .bar{flex:1;height:10px;border-radius:5px;background:#2A1E2E;overflow:hidden}
+.gauge .bar i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,var(--h-red));width:0;transition:width .4s}
+.gauge b{color:var(--h-text);font-variant-numeric:tabular-nums}
+.burn{position:absolute;left:50%;top:50%;font-family:var(--f-display);color:var(--h-red);font-size:34px;pointer-events:none;transform:translate(-50%,-50%);animation:burn .8s forwards;z-index:30;white-space:nowrap}
+@keyframes burn{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120%) scale(1)}}
+
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,12,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:460px;max-height:92%;overflow:auto;background:var(--bg);border:2px solid var(--edge);border-bottom:0;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:up .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40%);opacity:.3}}
+.sheet h2{font-family:var(--f-display);font-weight:400;font-size:22px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>span{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.field textarea,.field input{border:2px solid var(--edge);border-radius:14px;padding:12px;font:inherit;font-size:17px;background:var(--surface);color:var(--ink);resize:none}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.plan{position:relative;display:flex;flex-direction:column;gap:6px;border:2px solid var(--edge);border-radius:16px;padding:14px 12px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);min-height:150px}
+.plan input{position:absolute;opacity:0;pointer-events:none}
+.plan b{font-family:var(--f-display);font-weight:400;font-size:16px}
+.plan small{font-size:12px;line-height:1.5}
+.plan .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center}
+.plan .tick svg{width:12px;height:12px;opacity:0}
+.plan input:checked ~ .tick svg{opacity:1}
+.plan input:checked ~ .tick{background:currentColor}
+.plan input:checked ~ .tick svg{color:var(--pbg)}
+.plan.c{--pbg:var(--sun);background:var(--sun);color:var(--sun-ink)}
+.plan.h{--pbg:var(--h-card);background:var(--h-card);color:var(--h-text);border-color:var(--h-red)}
+.plan:not(:has(input:checked)){filter:saturate(.25);opacity:.6}
+.sheet-actions{display:flex;gap:10px;margin-top:14px}
+.sheet-actions .btn{flex:1}
+
+/* send animation overlay */
+.send{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:hidden}
+.send-in{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.targets{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.tg{display:flex;flex-direction:column;align-items:center;gap:4px;width:58px;position:relative}
+.tg small{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tg .av{width:46px;height:46px;transition:transform .2s}
+.tg.got .av{animation:pop .4s}
+.tg .ok{position:absolute;top:-4px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1);border:2px solid var(--bg)}
+.tg .ok svg{width:10px;height:10px}
+.tg.got .ok{transform:scale(1)}
+.targets.h .av{background:#2E2131;color:var(--h-red);border-color:var(--h-red)}
+.row-label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:-14px}
+@keyframes pop{40%{transform:scale(1.3)}}
+.sendcard{width:200px;height:260px;border:2px solid var(--edge);border-radius:18px;background:var(--sun);color:var(--sun-ink);box-shadow:0 6px 0 var(--shadow);display:flex;align-items:center;justify-content:center;padding:20px;font-weight:700;font-size:19px;line-height:1.45;position:relative;animation:deal .5s cubic-bezier(.2,1.4,.4,1)}
+.sendcard .corner{color:var(--sun-ink)}
+@keyframes deal{from{transform:translateY(80px) rotate(-12deg) scale(.6);opacity:0}}
+.sendcard.gone{transition:transform .35s,opacity .35s;transform:scale(.85);opacity:.15}
+.mini{position:fixed;width:44px;height:58px;margin:-29px 0 0 -22px;border:2px solid var(--edge);border-radius:8px;background:var(--sun);z-index:70;pointer-events:none}
+.mini.h{background:var(--h-card);border-color:var(--h-red)}
+.shu{position:fixed;font-family:var(--f-display);font-size:44px;color:var(--blue);z-index:71;pointer-events:none;animation:shu .7s forwards}
+@keyframes shu{0%{opacity:0;transform:translate(-50%,-50%) skewX(-20deg) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) skewX(-20deg) scale(1.1)}100%{opacity:0;transform:translate(10%,-80%) skewX(-30deg) scale(1)}}
+.send-msg{min-height:64px;margin:0}
+.send-msg b{display:block;font-family:var(--f-display);font-weight:400;font-size:24px;animation:deal .4s}
+.send-msg small{color:var(--muted);font-size:13px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);animation:toast 3s forwards;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast .av{width:26px;height:26px;font-size:12px;border-width:1.5px}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,20px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,10px)}}
+
+/* account button in header */
+.hgroup{display:flex;align-items:center;gap:10px}
+.acct{width:36px;height:36px;flex:none;border:2px solid var(--edge);border-radius:50%;background:var(--surface);box-shadow:0 2px 0 var(--shadow);display:grid;place-items:center;color:var(--muted);padding:0}
+.acct svg{width:20px;height:20px}
+.acct{overflow:hidden}
+.acct img,.pf-av img,.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av{overflow:hidden}
+.auth-box .logo-icon{width:72px;height:72px;border-radius:16px;box-shadow:3px 3px 0 var(--shadow)}
+
+/* notifications / follow */
+.bell{position:relative;overflow:visible}
+.bell .badge{position:absolute;top:-6px;right:-6px}
+.nlist{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;max-height:52vh;overflow:auto}
+.nrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.nrow.unread{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.nrow .av{width:32px;height:32px;font-size:13px}
+.nrow .nt{flex:1;min-width:0}
+.nrow .nt small{display:block;color:var(--muted);font-size:11px}
+.nrow .nico{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:16px}
+.nrow .acts{display:flex;gap:6px}
+.nrow .acts button,.minibtn{border:1.5px solid var(--edge);border-radius:999px;background:var(--surface);font-weight:700;font-size:12px;padding:5px 10px;color:var(--ink)}
+.nrow .acts button.pri,.minibtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.who .minibtn{margin-left:auto;position:relative;z-index:5}
+.minibtn[disabled]{opacity:.6}
+.nempty{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
+.pill.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.frow{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:0;color:var(--ink)!important;font-weight:700;text-align:left}
+.frow .av{width:30px;height:30px;font-size:12px}
+.frow small{margin-left:auto;color:var(--blue);font-size:12px}
+.gmeta .minibtn{margin-right:6px}
+.goal-tools{display:flex;gap:10px;align-items:center;margin:14px 0 4px}
+.goal-tools .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.goal-tools .btn svg{width:18px;height:18px;flex:none}
+.logbox{background:var(--surface);border:2px solid var(--edge);border-radius:16px;padding:14px;margin:12px 0 16px;box-shadow:0 4px 0 var(--shadow)}
+.log-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.log-h b{font-size:16px}.log-h span{font-size:12px;color:var(--muted);font-weight:700}
+.log-done{margin:0;font-weight:700;display:flex;flex-direction:column;gap:4px}
+.log-done svg{width:14px;height:14px;display:inline;vertical-align:-2px}
+.log-done small{color:var(--muted);font-weight:500}
+.log-list{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1.5px dashed var(--line);display:grid;gap:6px;font-size:13px}
+.log-list span{display:inline-block;min-width:44px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
+/* RT-008 月カレンダー・昨日の分 */
+.cal{margin:12px 0 0;padding:10px 0 0;border-top:1.5px dashed var(--line)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-h b{font-size:14px}
+.cal-nav{background:none;border:0;font-size:22px;font-weight:800;color:var(--blue);padding:0 12px;cursor:pointer;line-height:1}
+.cal-nav:disabled{color:var(--line);cursor:default}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-w{font-size:11px;color:var(--muted);text-align:center;font-weight:700}
+.cal-d{aspect-ratio:1;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal-d.on{background:var(--sun);border-color:var(--edge);color:var(--sun-ink)}
+.cal-d.off{background:transparent;border-color:transparent;color:var(--line);cursor:default}
+.cal-d.today{outline:2.5px solid var(--blue);outline-offset:1px}
+.cal-d.sel{box-shadow:0 0 0 2px var(--edge) inset}
+.cal-d.rest{background:var(--surface);border-style:dashed;color:var(--muted)}
+.cal-d.fut{border-style:dotted;color:var(--muted)}
+.cal-e{visibility:hidden}
+.cal-day{margin:8px 0 0;font-size:13px;min-height:1.4em}
+.cal-day span{color:var(--muted);font-weight:700;margin-right:6px}
+.cal-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.log-y{margin:10px 0 0;font-size:13px}
+.log-y .linkbtn{font-size:13px}
+.pill.logged{background:var(--ok);border-color:var(--ok);color:#fff}
+.pill.lognot{border-style:dashed}
+.pill.quick{border-color:var(--blue);color:var(--blue);background:var(--surface);cursor:pointer;padding:6px 14px;font-size:13px}
+.pill.quick:active{transform:scale(.95)}
+.toast.act{animation:toast6 6s forwards}
+.toast-btn{background:none;border:1.5px solid var(--bg);color:var(--bg);border-radius:10px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+@keyframes toast6{0%{opacity:0;transform:translate(-50%,20px)}5%,92%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,10px)}}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
+.feedlog{margin:6px 0 10px;font-weight:700;color:var(--blue);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.feedlog small{color:var(--muted);font-weight:700}
+.onlog{margin:6px 0 0;font-size:12px;font-weight:700;color:var(--blue)}
+.gmenu{width:44px;height:44px;flex:none;border:2px solid var(--edge);border-radius:12px;background:var(--surface);font-weight:700;font-size:20px;line-height:1;color:var(--ink);box-shadow:0 2px 0 var(--shadow)}
+.danger{background:var(--h-red,#E5484D)!important;border-color:var(--h-red,#E5484D)!important;color:#fff!important}
+
+/* profile sheet */
+.pf-head{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px}
+.pf-av{position:relative;width:96px;height:96px;border-radius:50%;border:2px solid var(--edge);background:var(--surface);box-shadow:0 3px 0 var(--shadow);overflow:hidden;display:grid;place-items:center;color:var(--muted);padding:0;cursor:pointer}
+.pf-av svg{width:48px;height:48px}
+.pf-av input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pf-head small{font-size:12px;color:var(--blue);font-weight:700}
+.pf-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.pf-stat{background:var(--surface);border:2px solid var(--edge);border-radius:16px;box-shadow:0 3px 0 var(--shadow);padding:12px;text-align:center}
+.pf-stat span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.pf-stat b{display:block;font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums}
+.pf-stat b small{font-family:var(--f-body);font-size:13px;font-weight:700;margin-left:2px}
+.acct:active{transform:translateY(2px);box-shadow:0 0 0 var(--shadow)}
+.cardmenu{position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.10);color:inherit;font-weight:700;font-size:18px;line-height:1;display:grid;place-items:center;z-index:5;padding:0}
+.dcard.harsh .cardmenu{background:rgba(255,255,255,.14)}
+.blocklist{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.blockrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.blockrow button{border:0;background:none;color:var(--blue);font-weight:700}
+
+/* auth / login screen */
+.auth{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.auth-box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
+.auth-box .brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:4px}
+.auth-box .logo-mark{width:54px;height:70px;font-size:26px;border-radius:10px}
+.auth-box h2{font-family:var(--f-display);font-weight:400;font-size:24px;text-align:center}
+.auth-box .sub{color:var(--muted);font-size:13px;text-align:center;margin:0}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:4px;border-radius:12px}
+.auth-tabs button{border:0;border-radius:9px;padding:10px;font-weight:700;background:transparent;color:var(--muted)}
+.auth-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 0 var(--shadow)}
+.auth-switch{text-align:center;font-size:13px;color:var(--muted)}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="app" hidden>
+  <header class="top">
+    <div class="logo"><img class="logo-icon" src="data:image/png;base64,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" alt="" aria-hidden="true"><h1>rooter</h1></div>
+    <div class="hgroup">
+      <button class="acct bell" id="bellBtn" type="button" aria-label="通知" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="bellBadge" hidden>0</span></button>
+      <button class="acct" id="acctBtn" type="button" aria-label="プロフィール" hidden></button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="nav" aria-label="メイン" hidden>
+  <div class="nav-in">
+    <button class="tab" data-go="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 7h4M8 11h4"/><path d="M19 7v12a2 2 0 0 1-2 2H8"/></svg>
+      マイ目標
+    </button>
+    <button class="fab" data-go="new" aria-label="目標を立てる">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="tab" data-go="feed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      みんなを応援
+      <span class="badge" id="feedBadge" hidden>0</span>
+    </button>
+  </div>
+</nav>
+
+<div id="layer"></div>
+
+<script>
+const ICON = {
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>'
+};
+const CHEER_PEOPLE = [
+  {n:'はるか',c:'#E8565E'},{n:'タクミ',c:'#2D9CDB'},{n:'mio',c:'#9B51E0'},{n:'ケンジ',c:'#27AE60'},{n:'さくら',c:'#F2789F'},
+  {n:'ゆうと',c:'#F2994A'},{n:'あや',c:'#56CCF2'},{n:'こうへい',c:'#6FCF97'},{n:'なな',c:'#BB6BD9'},{n:'リョウ',c:'#EB5757'}
+];
+const HARSH_PEOPLE = ['通りすがりの毒舌','腕組みおじさん','冷めた同級生','自称ライバル','辛口コーチ','未来の怠けた自分','匿名#204','元チームメイト'];
+const CHEERS = [
+  '「{g}」って決めた時点でもう偉い！応援してる',
+  '頑張れ！毎日こっそり見に来るね',
+  '絶対できるよ。小さく続けていこう',
+  'その目標めちゃくちゃいい。こっちまでやる気出た',
+  '疲れた日は半分でもOK。続けた人の勝ち！',
+  'ゴールまで一緒に走ろう。応援してるよ',
+  '達成の報告、楽しみに待ってます！',
+  '昨日の自分より一歩でも進めば100点！'
+];
+const HARSHES = [
+  'どうせ三日坊主でしょ',
+  '「{g}」？お前には無理だね',
+  '去年も同じこと言ってなかった？',
+  '口だけなら誰でも言えるよ',
+  '期待してないから、まあ気楽にどうぞ',
+  '続いたら認めてやるよ。続いたらね',
+  'そのやる気、来週には消えてる',
+  '結果出してから言いな'
+];
+const FEED = [
+  {n:'そうた',c:'#2D9CDB',g:'TOEICで800点を取る',d:42},
+  {n:'みさき',c:'#F2789F',g:'毎日10分ストレッチして肩こりを治す',d:30},
+  {n:'大地',c:'#27AE60',g:'来年3月のフルマラソンを完走する',d:128},
+  {n:'りん',c:'#9B51E0',g:'月に本を4冊読む',d:31},
+  {n:'ゆい',c:'#F2994A',g:'年末までに貯金30万円',d:63},
+  {n:'コウ',c:'#E8565E',g:'毎日1枚イラストを描いてSNSに上げる',d:90}
+];
+const QUICK = ['頑張れ！','応援してるよ','絶対できる！','見てるよ、続けよう'];
+// 「今日やった」記録への応援（{l} = 記録のひとこと）
+const LOG_CHEERS = [
+  '「{l}」今日もやりきったね！その一歩が効いてる',
+  '「{l}」おつかれさま！続けてるのが本当にすごい',
+  '今日の「{l}」、ちゃんと見てたよ。明日もいこう',
+  '「{l}」できた日は100点！自分をほめよう',
+  'コツコツ「{l}」、積み重ねが一番強い！'
+];
+const LOG_HARSHES = [
+  '「{l}」？それで満足するなよ。明日もやれ',
+  '1日やっただけで喜ぶな。続けてから言いな',
+  '「{l}」ね。まあ、明日サボらなかったら認める',
+  'その程度で終わり？まだまだいけるだろ'
+];
+const LOG_QUICK = ['今日もナイス！','おつかれさま！','その調子！','続いててすごい'];
+const NG = ['無理','むり','できない','出来ない','やめ','バカ','ばか','ダメ','だめ','下手','どうせ','くだらな','つまらな','きもい','うざ','死'];
+// 投稿そのものを止める強い暴言・わいせつ表現（目標・応援の両方に適用）
+const BAD = ['死ね','しね','殺す','ころす','殺害','レイプ','クズ','カス','ゴミ','ブス','デブ','消えろ','きえろ','セックス','ちんこ','まんこ','射精','ファック'];
+const hasBad = s => BAD.some(w=>String(s).includes(w));
+
+const KEY='goal-deck-v1';
+const now=()=>Date.now();
+const pick=(a,k)=>[...a].sort(()=>Math.random()-.5).slice(0,k);
+const PAL=['#E8565E','#2D9CDB','#9B51E0','#27AE60','#F2789F','#F2994A','#56CCF2','#6FCF97','#BB6BD9','#EB5757'];
+const colorFor=s=>PAL[[...String(s||'')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PAL.length];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+// RT-015 S-1：相手が書ける数字欄は「0以上の整数」にしてから出す（文字が入っていたら 0）
+const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?Math.floor(n):0};
+const short=g=>g.length>14?g.slice(0,14)+'…':g;
+const fill=(t,g)=>t.replace('{g}',short(g));
+const fillL=(t,l)=>t.replace('{l}',short(l));
+const daysLeft=due=>Math.max(0,Math.ceil((new Date(due+'T23:59:59')-now())/864e5));
+// RT-014 A-1：期限なしの目標（due が空）でも壊れない表示
+const leftText=due=>due?`あと${daysLeft(due)}日`:'期限なし';
+const ago=t=>{const m=Math.round((now()-t)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
+const plusDays=d=>{const x=new Date(now()+d*864e5);return x.toISOString().slice(0,10)};
+
+function makeComments(g, kind, k=5){
+  if(kind==='cheer') return pick(CHEER_PEOPLE,k).map((p,i)=>({n:p.n,c:p.c,t:fill(CHEERS[(i+Math.floor(Math.random()*8))%8],g),at:now()-(i+1)*37e5}));
+  return pick(HARSH_PEOPLE,k).map((n,i)=>({n,t:fill(HARSHES[(i+Math.floor(Math.random()*8))%8],g),at:now()-(i+1)*41e5}));
+}
+/* ---------- 目標の見本（RT-009） ----------
+   押すと「新しい目標カード」に入るだけ。公開は本人が「公開する」を押す。
+   日本語と英語の両方を持つ（端末の言語が日本語以外なら英語） */
+const GOAL_TEMPLATES=[
+  {ja:'毎日 英単語を10個おぼえる',en:'Learn 10 English words every day',days:30,cheer:true,harsh:false},
+  {ja:'毎日 10分歩く',en:'Walk for 10 minutes every day',days:30,cheer:true,harsh:false},
+  {ja:'毎日 5分だけ部屋を片づける',en:'Tidy my room for 5 minutes every day',days:14,cheer:true,harsh:false},
+  {ja:'毎日 本を10ページ読む',en:'Read 10 pages of a book every day',days:30,cheer:true,harsh:true},
+  {ja:'資格の勉強を毎日15分',en:'Study for my certification 15 minutes a day',days:60,cheer:true,harsh:true},
+  {ja:'毎日 腕立て10回',en:'Do 10 push-ups every day',days:30,cheer:false,harsh:true},
+  {ja:'23時までに寝る',en:'Go to bed by 11 p.m.',days:21,cheer:false,harsh:true},
+  {ja:'お菓子は1日1回まで',en:'Snacks only once a day',days:30,cheer:false,harsh:true},
+];
+const HOME_TEMPLATES=[0,1,3]; // 空のホームに出す3つ（応援寄り・はじめてでも続けやすい順）
+const tplLang=()=>{ try{ return /^ja/i.test(navigator.language||'ja')?'ja':'en'; }catch(e){ return 'ja'; } };
+const tplText=t=>t[tplLang()]||t.ja;
+const tplPlan=t=>t.cheer&&t.harsh?'応援＋辛口':t.cheer?'応援':'辛口';
+const tplBtn=(i,full)=>{const t=GOAL_TEMPLATES[i];return `<button type="button" class="tpl" data-tpl="${i}">${esc(tplText(t))}${full?`<small>${t.days}日 · ${tplPlan(t)}</small>`:''}</button>`};
+
+function seed(){
+  const g='毎朝6時に起きて30分走る';
+  return {goals:[{id:'g'+now(),text:g,due:plusDays(45),cheerOn:true,harshOn:true,sample:true,unlocked:false,fire:0,cheers:makeComments(g,'cheer'),harsh:makeComments(g,'harsh'),pending:0,created:now()-864e5*3}],feedIdx:0,sent:0};
+}
+// S はログイン後に Firestore / ローカルキャッシュから読み込む（bootWithUser）。
+let S=null, cacheKey=KEY, acctEmail='', _saveT=null;
+const save=()=>{
+  if(!S) return;
+  try{localStorage.setItem(cacheKey,JSON.stringify(S))}catch(e){}
+  // サーバー（Firestore）へは少し待ってからまとめて保存
+  clearTimeout(_saveT);
+  _saveT=setTimeout(()=>{ if(window.__saveState&&S) window.__saveState(S); },600);
+  postLogState();
+};
+// アプリ本体（スマホ側）への連絡。ブラウザで開いたときは何もしない
+const toNative=(m)=>{ try{ if(window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m)); }catch(e){} };
+
+/* ---------- 友達を招待（RT-009・1.4.3） ---------- */
+// ストアのリンクはここ1か所だけ。pt＝提供者ID（開発者アカウント単位）、ct＝invite
+// （ASC のアプリ分析で「友達の招待から来た人」を数えられる・RT-014 11/30）
+const INVITE_URL='https://apps.apple.com/app/id6828425683?pt=129406874&ct=invite';
+const INVITE_TEXTS={
+  // 採用：芯（バカにされた分だけ続けられる）に寄せた文
+  core:{ja:'バカにされた目標ほど、続けたら勝ち。応援も辛口も力にできるアプリ rooter で続けてる。一緒にやろう',en:"The goals people laugh at are the ones worth finishing. I'm using rooter to turn both cheers and harsh comments into fuel. Join me"},
+  // 予備：応援に寄せた文（切り替えるときは INVITE_TEXT を INVITE_TEXTS.cheer に）
+  cheer:{ja:'目標に毎日応援が届くアプリ rooter を使ってるよ。一緒に続けよう',en:"I'm using rooter, an app that sends you cheers for your goals every day. Let's keep going together"},
+};
+const INVITE_TEXT=INVITE_TEXTS.core;
+const inviteMessage=()=>tplText(INVITE_TEXT)+'\n'+INVITE_URL;
+// アプリの中ならスマホの共有シート（App.tsx の type:'share'）。ブラウザなら共有 → だめならコピー
+function shareInvite(){
+  const msg=inviteMessage();
+  if(window.ReactNativeWebView){ toNative({type:'share',message:msg}); return; }
+  if(navigator.share){ navigator.share({text:msg}).catch(()=>{}); return; }
+  try{ navigator.clipboard.writeText(msg).then(()=>toastMsg('招待の文をコピーしました'),()=>{}); }catch(e){}
+}
+// 達成後の案内は1回だけ（S.invitePrompted に出した時刻を残す＝端末をまたいでも二度と出さない）
+function maybeInvitePrompt(){
+  if(!S||S.invitePrompted) return false;
+  S.invitePrompted=now(); save();
+  setTimeout(()=>confirmSheet({title:'おめでとうございます！',body:'続けられたこと、友達にも教えてみませんか？ rooter の招待の文とストアのリンクを送れます。',ok:'友達を招待',no:'閉じる',onOk:shareInvite}),900);
+  return true;
+}
+// 「今日やった」の記録忘れのお知らせ用：進行中の目標があるか・今日まだ記録していないか
+let _logStateKey='';
+function postLogState(){
+  if(!S) return;
+  const act=(S.goals||[]).filter(g=>!g.achieved&&!g.sample);
+  const today=dayKey(now());
+  // 休む日の目標は「今日まだ」に数えない。全部の目標が休む日なら、その日のお知らせは出さない（RT-008 ④）
+  const need=act.length>0 && !act.some(g=>todayLog(g)) && act.some(g=>!isRest(g,today));
+  const skipDays=[];
+  for(let i=1;i<7;i++){ const d=new Date(now()); d.setDate(d.getDate()+i); const k=dayKey(d.getTime()); if(act.length&&act.every(g=>isRest(g,k))) skipDays.push(k); }
+  const streak=act.reduce((mx,g)=>Math.max(mx,logStreak(g)),0); // RT-010 夜の連続後押し用
+  const k=`${act.length>0}|${need}|${today}|${skipDays.join(',')}|${streak}`;
+  if(k===_logStateKey) return; _logStateKey=k;
+  toNative({type:'logState',need,hasGoals:act.length>0,skipDays,streak});
+}
+
+const view=document.getElementById('view');
+const layer=document.getElementById('layer');
+let route={name:'home'}; let deckPos={};
+
+function go(name,extra={}){
+  if(name==='new'){openNew();return}
+  route={name,...extra};
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.go===name||(name==='detail'&&t.dataset.go==='home')?'page':'false'));
+  render(); window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function render(){
+  renderAcctBtn(); renderBell();
+  const fb=document.getElementById('feedBadge'); fb.hidden=true;
+  if(route.name==='home') renderHome();
+  else if(route.name==='detail') renderDetail();
+  else if(route.name==='feed') renderFeed();
+  else if(route.name==='friend') renderFriend();
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const gs=[...S.goals].sort((a,b)=>b.created-a.created);
+  view.innerHTML=`
+    <p class="lead">目標は最初は非公開（自分だけの記録）。「みんなに公開する」を押すと、ほかの人から応援コメントが届きます。逆境プランの辛口コメントはロック付きです。</p>
+    ${gs.some(g=>!g.sample)?'':`<div class="tpl-box" id="home-tpl">
+      <h3>見本から始める</h3>
+      <p>押すと目標カードに入ります。公開はあなたが「みんなに公開する」を選んだときだけ。</p>
+      <div class="tpl-list">${HOME_TEMPLATES.map(i=>tplBtn(i,true)).join('')}</div>
+    </div>`}
+    <div class="sec-h"><h2>マイ目標</h2><small>${gs.length}枚</small></div>
+    <div class="glist">${gs.length?gs.map((g,i)=>`
+      <button class="gcard" data-id="${g.id}">
+        <span class="idx" aria-hidden="true">目<small>${String(gs.length-i).padStart(2,'0')}</small></span>
+        <h3>${esc(g.text)}</h3>
+        <span class="gmeta">
+          ${g.achieved?`<span class="pill done">${ICON.check} 達成</span>`:`<span class="pill">${leftText(g.due)}</span>`}
+          ${g.achieved||g.sample?'':todayLog(g)?`<span class="pill logged">${ICON.check} 今日やった${logStreak(g)>1?` · ${logStreak(g)}日連続`:''}</span>`:isRest(g,dayKey(now()))?`<span class="pill">今日は休む日</span>`:`<span class="pill lognot quick" role="button" tabindex="0" data-quicklog="${g.id}" aria-label="今日やったを記録する">＋ 今日やった</span>`}
+          ${g.cheerOn?`<span class="pill cheer">${ICON.heart} 応援 ${g.cheers.length}</span>`:''}
+          ${g.harshOn?`<span class="pill harsh">${g.unlocked?ICON.flame:ICON.lock} 辛口 ${harshList(g).length}</span>`:''}
+          ${g.sample?'<span class="pill sample">サンプル</span>':g.published?'':'<span class="pill">非公開</span>'}
+        </span>
+      </button>`).join(''):`<div class="empty">まだ目標がありません。<br>下の＋から1枚目を作りましょう。</div>`}
+    </div>`;
+  view.querySelectorAll('.gcard').forEach(b=>b.onclick=()=>go('detail',{id:b.dataset.id,tab:'cheer'}));
+  view.querySelectorAll('#home-tpl [data-tpl]').forEach(b=>b.onclick=()=>openNew(+b.dataset.tpl));
+  // ホームから1タップで「今日やった」を記録（カードは開かない）
+  view.querySelectorAll('[data-quicklog]').forEach(p=>{
+    const run=e=>{
+      e.stopPropagation(); e.preventDefault();
+      const g=S.goals.find(x=>x.id===p.dataset.quicklog); if(!g||todayLog(g)) return;
+      doLog(g,QUICK_LOG_TEXT,{undo:true}); renderHome();
+    };
+    p.onclick=run;
+    p.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')run(e)};
+  });
+}
+
+/* ---------- deck engine ---------- */
+function mountDeck(host,{items,cls,card,start=0,canSwipe,onEnd,endHtml,hint,onMove}){
+  let i=Math.min(start,items.length);
+  host.innerHTML=`<div class="deck"></div><div class="deck-foot"><span class="deck-ctr"></span><span class="arrows"><button class="btn" data-a="prev" aria-label="前のカード">←</button><button class="btn" data-a="next" aria-label="次のカード">→</button></span></div>${hint?`<p class="hint">${hint}</p>`:''}`;
+  const stage=host.querySelector('.deck'),ctr=host.querySelector('.deck-ctr');
+  const api={get i(){return i},draw,fly,stage};
+  function draw(){
+    stage.innerHTML='';
+    host.querySelector('[data-a="prev"]').disabled=i<=0;
+    host.querySelector('[data-a="next"]').disabled=i>=items.length||(canSwipe&&!canSwipe(i));
+    if(i>=items.length){stage.innerHTML=`<div class="deck-end">${endHtml()}</div>`;ctr.textContent=items.length?`${items.length} / ${items.length}`:'';onEnd&&onEnd(stage);return}
+    for(let k=Math.min(i+2,items.length-1);k>=i;k--){
+      const c=document.createElement('article');
+      c.className='dcard '+cls+(k===i?' top':'');
+      c.style.setProperty('--d',k-i);
+      c.innerHTML=card(items[k],k);
+      stage.append(c);
+    }
+    ctr.textContent=`${i+1} / ${items.length}`;
+    bind(stage.querySelector('.top'));
+  }
+  function fly(dir=1,cb){
+    const c=stage.querySelector('.top'); if(!c) return;
+    c.style.transition='transform .38s cubic-bezier(.4,0,.6,1), opacity .38s';
+    c.style.transform=`translate(${dir*560}px,-30px) rotate(${dir*26}deg)`; c.style.opacity='0';
+    setTimeout(()=>{i++;onMove&&onMove(i);cb&&cb(i);draw()},320);
+  }
+  function bind(c){
+    let sx=0,dx=0,drag=false;
+    c.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button,input,textarea,label,a')) return;
+      if(canSwipe&&!canSwipe(i)){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');canSwipe(i,true);return}
+      drag=true;sx=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none';
+    });
+    c.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;c.style.transform=`translateX(${dx}px) rotate(${dx/16}deg)`});
+    const up=()=>{if(!drag)return;drag=false;if(Math.abs(dx)>80)fly(Math.sign(dx));else{c.style.transition='transform .25s';c.style.transform=''}};
+    c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  }
+  host.querySelector('[data-a="next"]').onclick=()=>fly(1);
+  host.querySelector('[data-a="prev"]').onclick=()=>{if(i>0){i--;onMove&&onMove(i);draw()}};
+  draw(); return api;
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  const g=S.goals.find(x=>x.id===route.id); if(!g){go('home');return}
+  const tab=(route.tab==='harsh'&&g.harshOn)||!g.cheerOn?'harsh':'cheer';
+  view.innerHTML=`
+    <button class="back" id="back">← マイ目標</button>
+    <section class="hero">
+      <small>${g.published||g.sample?`公開中の目標 · ${ago(g.created)}に公開`:`非公開（自分だけの記録） · ${ago(g.created)}に作成`}</small>
+      <h2>${esc(g.text)}</h2>
+      <span class="gmeta">${g.achieved?`<span class="pill done">${ICON.check} 達成済み</span>`:(g.due?`<span class="pill">期限 ${g.due.replace(/-/g,'/')}（あと${daysLeft(g.due)}日）</span>`:'<span class="pill">期限なし</span>')}${g.sample?'<span class="pill sample">サンプル</span>':''}</span>
+    </section>
+    <div class="goal-tools">
+      ${g.achieved?'':`<button class="btn sun" id="achieve">${ICON.check} 目標を達成した</button>`}
+      ${g.published||g.sample||g.achieved?'':`<button class="btn" id="gpublish">みんなに公開する</button>`}
+      <button class="gmenu" id="gmenu" aria-label="目標のメニュー">⋯</button>
+    </div>
+    ${g.achieved||g.sample?'':logBoxHtml(g)}
+    ${g.cheerOn&&g.harshOn?`<div class="seg" role="tablist">
+      <button role="tab" class="c" aria-selected="${tab==='cheer'}" data-t="cheer">${ICON.heart} 応援 ${g.cheers.length}</button>
+      <button role="tab" class="h" aria-selected="${tab==='harsh'}" data-t="harsh">${g.unlocked?ICON.flame:ICON.lock} 裏・辛口 ${harshList(g).length}</button>
+    </div>`:''}
+    <div id="pane"></div>`;
+  document.getElementById('back').onclick=()=>go('home');
+  const ach=document.getElementById('achieve'); if(ach) ach.onclick=()=>openAchieve(g);
+  const gp=document.getElementById('gpublish'); if(gp) gp.onclick=()=>confirmSheet({title:'みんなに公開しますか？',body:`「${esc(g.text)}」がみんなのフィードに出て、ほかの人から応援が届くようになります。名前と写真も一緒に表示されます。`,ok:'公開する',onOk:()=>publishNewGoal(g)});
+  document.getElementById('gmenu').onclick=()=>openGoalMenu(g);
+  const lf=document.getElementById('logf');
+  if(lf) lf.onsubmit=e=>{
+    e.preventDefault();
+    const v=document.getElementById('log-text').value.trim(), er=document.getElementById('log-err');
+    if(!v){er.textContent='今日やったことをひとこと書いてください';return}
+    if(hasBad(v)){er.textContent='不適切な表現が含まれています。書き直してください';return}
+    doLog(g,v); renderDetail();
+  };
+  const lu=document.getElementById('log-undo');
+  if(lu) lu.onclick=()=>{undoLog(g);renderDetail()};
+  view.querySelectorAll('[data-logq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('log-text'),b.textContent));
+  bindCal(g);
+  view.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{route.tab=b.dataset.t;renderDetail()});
+  const pane=document.getElementById('pane');
+  tab==='cheer'?paneCheer(pane,g):paneHarsh(pane,g);
+}
+// 詳細画面の「今日やった」欄
+function logBoxHtml(g){
+  const t=todayLog(g), st=logStreak(g);
+  const recent=[...(g.logs||[])].reverse().slice(0,7);
+  const head=`<div class="log-h"><b>今日やった</b><span>${st?`🔥 ${st}日連続`:'毎日ひとこと記録すると、応援が届きます'}</span></div>`;
+  const body=t
+    ?`<p class="log-done"><span>${ICON.check} 今日の記録：「${esc(t.text)}」</span><small>明日もここから記録しよう · <button type="button" class="linkbtn" id="log-undo">取り消す</button></small></p>`
+    :`<form class="send-row" id="logf"><input id="log-text" maxlength="40" placeholder="例：英単語を30個おぼえた" autocomplete="off"><button class="btn primary">今日やった</button></form>
+      <div class="chips" style="margin-top:8px">${['ちょっとだけ進めた','予定どおりできた','いつもより多くできた'].map(q=>`<button type="button" class="chip" data-logq>${q}</button>`).join('')}</div>
+      <p class="err" id="log-err" role="status"></p>`;
+  const hist=recent.length?`<ul class="log-list">${recent.map(l=>`<li><span>${l.day.slice(5).replace('-','/')}</span>${esc(l.text)}</li>`).join('')}</ul>`:'';
+  return `<section class="logbox" aria-label="今日やった">${head}${body}${yesterdayHtml(g)}${calHtml(g)}${hist}</section>`;
+}
+/* ---------- RT-008 記録忘れの救済（昨日の分だけ）---------- */
+const yesterdayKey=()=>{const d=new Date(now());d.setDate(d.getDate()-1);return dayKey(d.getTime())};
+// 昨日の記録が無く、目標を作った日が昨日以前のときだけ足せる（おととい以前は足せない）
+const canLogYesterday=g=>{const y=yesterdayKey();return !(g.logs||[]).some(l=>l.day===y)&&dayKey(g.created||now())<=y};
+let logYOpen=null; // 昨日の分の入力欄を開いている目標ID
+function yesterdayHtml(g){
+  if(!canLogYesterday(g)) return '';
+  if(logYOpen!==g.id) return `<p class="log-y"><button type="button" class="linkbtn" id="logy-open">昨日の分を記録する</button></p>`;
+  return `<form class="send-row" id="logf-y" style="margin-top:10px"><input id="logy-text" maxlength="40" placeholder="昨日やったこと（例：英単語を30個おぼえた）" autocomplete="off"><button class="btn">昨日やった</button></form>
+    <div class="chips" style="margin-top:8px">${['ちょっとだけ進めた','予定どおりできた','いつもより多くできた'].map(q=>`<button type="button" class="chip" data-logyq>${q}</button>`).join('')}</div>
+    <p class="err" id="logy-err" role="status"></p>`;
+}
+function syncLatestLog(g){
+  if(!g.published||!window.__goalLogUndo) return;
+  const last=g.logs[g.logs.length-1];
+  window.__goalLogUndo(g.id,last?{day:last.day,text:last.text,streak:logStreak(g)}:null,g.logs.length).catch(e=>console.warn('log sync failed',e));
+}
+// 昨日の日付で1件足す。ルーター隊の自動応援は出さない（今日の応援の予約も触らない）。lastLog は「いちばん新しい日」のまま連続日数だけ直す
+function doLogYesterday(g,text){
+  if(!canLogYesterday(g)) return;
+  const day=yesterdayKey();
+  const entry={day,text,at:now(),late:true};
+  g.logs=[...(g.logs||[]),entry].sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0).slice(-60);
+  const st=logStreak(g);
+  notify('logy',`「${short(g.text)}」昨日の分を記録しました（${st}日連続）`);
+  save();
+  syncLatestLog(g);
+  const ms=MILESTONES.includes(st)&&!(g.milestones&&g.milestones[st])?st:0;
+  toastMsg(st>1?`昨日の分を記録しました（${st}日連続）`:'昨日の分を記録しました',{label:'取り消す',onClick:()=>{undoLogYesterday(g,entry,ms);if(route.name==='detail')renderDetail();}});
+  showMilestone(g,st);
+}
+// 足した直後のトーストからだけ取り消せる（あとからは消せない）
+function undoLogYesterday(g,entry,ms){
+  if(!Array.isArray(g.logs)) return;
+  const i=g.logs.findIndex(l=>l===entry||(l.day===entry.day&&l.at===entry.at));
+  if(i<0) return;
+  g.logs.splice(i,1);
+  if(ms&&g.milestones&&g.milestones[ms]===dayKey(now())) delete g.milestones[ms]; // この記録で出た節目は戻す
+  if(Array.isArray(S.notifs)){ const j=S.notifs.findIndex(n=>n.type==='logy'&&n.text.startsWith(`「${short(g.text)}」`)); if(j>=0) S.notifs.splice(j,1); }
+  save();
+  syncLatestLog(g);
+  renderBell();
+  toastMsg('昨日の分の記録を取り消しました');
+}
+/* ---------- RT-008 月カレンダー ---------- */
+const calYm={}; // 目標ごとの表示中の月 {y,m,sel}
+function calHtml(g){
+  const today=dayKey(now()), [ty,tm]=today.split('-').map(Number);
+  const c=calYm[g.id]||(calYm[g.id]={y:ty,m:tm-1,sel:today});
+  const start=dayKey(g.created||now()), [sy,sm]=start.split('-').map(Number);
+  const logs=g.logs||[], days=new Map(logs.map(l=>[l.day,l.text]));
+  // logs は60件まで。60件あるとき、いちばん古い記録より前は「分からない」扱い（白抜きにしない）
+  const known=logs.length>=60?logs[0].day:start;
+  const rest=new Set(g.restDays||[]), restOk=!g.achieved&&!g.sample; // 休む日を押せるのは進行中の目標だけ
+  // 休む日を決められるよう、来月まで進める
+  const lastYm=ty*12+(tm-1)+(restOk?1:0);
+  const canPrev=c.y>sy||(c.y===sy&&c.m>sm-1), canNext=c.y*12+c.m<lastYm;
+  const first=new Date(c.y,c.m,1), lead=(first.getDay()+6)%7, n=new Date(c.y,c.m+1,0).getDate();
+  const key=d=>c.y+'-'+String(c.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  let cells='';
+  for(let i=0;i<lead;i++) cells+='<span class="cal-e"></span>';
+  for(let d=1;d<=n;d++){
+    const k=key(d), fut=k>today, on=days.has(k), rs=!on&&rest.has(k);
+    const out=!rs&&(k<start||(fut&&!restOk)||k<known);
+    const cls=['cal-d',on?'on':rs?'rest':out?'off':fut?'fut':'',k===today?'today':'',k===c.sel?'sel':''].filter(Boolean).join(' ');
+    cells+=`<button type="button" class="${cls}" data-cal="${k}" ${fut&&!restOk?'disabled':''} aria-label="${c.m+1}月${d}日${on?' 記録あり':rs?' 休む日':out||fut?'':' 記録なし'}">${on?'✓':rs?'休':d}</button>`;
+  }
+  const monthEnd=key(n);
+  const lost=logs.length>=60&&monthEnd<known;
+  const sel=c.sel, selText=days.get(sel);
+  const md=sel.slice(5).replace('-','/');
+  const dayLine=sel>today
+    ?(restOk?`<p class="cal-day"><span>${md}</span>${rest.has(sel)?'休む日（連続日数は切れません）':'予定なし'} <button type="button" class="linkbtn" id="cal-rest">${rest.has(sel)?'休む日をやめる':'休む日にする'}</button></p>`:'')
+    :`<p class="cal-day"><span>${md}</span>${selText?esc(selText):rest.has(sel)?'休む日':(sel<start?'目標を作る前の日です':sel<known?'記録が残っていません':'記録なし')}</p>`;
+  const restNote=restOk?'<p class="cal-note">明日以降の日を押すと「休む日」にできます。休む日は連続日数が切れず、お知らせも届きません（今日・過去の日は変えられません）</p>':'';
+  return `<div class="cal" aria-label="月カレンダー">
+    <div class="cal-h"><button type="button" class="cal-nav" id="cal-prev" ${canPrev?'':'disabled'} aria-label="前の月">‹</button><b>${c.y}年${c.m+1}月</b><button type="button" class="cal-nav" id="cal-next" ${canNext?'':'disabled'} aria-label="次の月">›</button></div>
+    <div class="cal-g">${['月','火','水','木','金','土','日'].map(w=>`<span class="cal-w">${w}</span>`).join('')}${cells}</div>
+    ${lost?'<p class="cal-note">この月の記録は残っていません（記録は新しい60件まで）</p>':''}
+    ${dayLine}
+    ${restNote}
+  </div>`;
+}
+function bindCal(g){
+  const c=calYm[g.id]; if(!c) return;
+  const mv=d=>{const x=new Date(c.y,c.m+d,1);c.y=x.getFullYear();c.m=x.getMonth();renderDetail()};
+  const p=document.getElementById('cal-prev'), nx=document.getElementById('cal-next');
+  if(p) p.onclick=()=>{if(!p.disabled)mv(-1)};
+  if(nx) nx.onclick=()=>{if(!nx.disabled)mv(1)};
+  view.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{if(b.disabled)return;c.sel=b.dataset.cal;renderDetail()});
+  const cr=document.getElementById('cal-rest'); if(cr) cr.onclick=()=>{toggleRest(g,c.sel);postLogState();renderDetail()};
+  const yo=document.getElementById('logy-open'); if(yo) yo.onclick=()=>{logYOpen=g.id;renderDetail();const i=document.getElementById('logy-text');if(i)i.focus()};
+  const yf=document.getElementById('logf-y');
+  if(yf) yf.onsubmit=e=>{
+    e.preventDefault();
+    const v=document.getElementById('logy-text').value.trim(), er=document.getElementById('logy-err');
+    if(!v){er.textContent='昨日やったことをひとこと書いてください';return}
+    if(hasBad(v)){er.textContent='不適切な表現が含まれています。書き直してください';return}
+    logYOpen=null; doLogYesterday(g,v); renderDetail();
+  };
+  view.querySelectorAll('[data-logyq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('logy-text'),b.textContent));
+}
+async function paneCheer(pane,g){
+  const key=g.id+':c';
+  if(g.published){
+    pane.innerHTML='<p class="waiting"><span class="dots"><i></i><i></i><i></i></span>応援を読み込み中…</p>';
+    try{ const real=await window.__fetchCheers(g.id); g.cheers=[...(g.autoCheers||[]),...real.filter(c=>!S.blocked[c.uid])]; save(); }
+    catch(e){ console.error('fetch cheers failed',e); }
+    if(!(route.name==='detail'&&route.id===g.id)) return; // 表示が切り替わっていたら中断
+    pane.innerHTML='';
+  }
+  const d=mountDeck(pane,{items:g.cheers,cls:'cheer',start:deckPos[key]||0,
+    card:(c,k)=>`<div class="corner tl">応<span>${k+1}</span></div><div class="corner br">応<span>${k+1}</span></div>
+      ${c.uid?'<button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>':''}
+      <div class="who">${avSpan(c.n,c.a,c.c)}<div><b>${esc(c.n)}</b><small>${ago(c.at)}</small></div>${followBtnHtml(c)}</div>
+      ${c.l?`<p class="onlog">今日の記録「${esc(short(c.l))}」への応援</p>`:''}
+      <p class="msg">${esc(c.t)}</p>`,
+    endHtml:()=>g.cheers.length?`<b>応援をぜんぶ読みました</b><span>${g.cheers.length}人があなたを応援しています</span><button class="btn sun" id="again">もう一度めくる</button>`:(g.published||g.sample?`<b>まだ応援は届いていません</b><span>みんなのフィードに公開中。届くまで少し待ちましょう</span>`:`<b>まだ応援は届いていません</b><span>この目標は非公開です。上の「みんなに公開する」を押すと、ほかの人から応援が届きます</span>`),
+    onEnd:s=>{const a=s.querySelector('#again');if(a)a.onclick=()=>{deckPos[key]=0;renderDetail()}},
+    hint:'左右にスワイプしてめくる<br>一部のカードは運営からお届けしています',onMove:i=>deckPos[key]=i});
+  d.stage.addEventListener('click',e=>{
+    const fb=e.target.closest('[data-follow]');
+    if(fb){ const c=g.cheers[d.i]; if(c) requestFollow(c,fb); return; }
+    if(!e.target.closest('[data-report]'))return;
+    const c=g.cheers[d.i]; if(c) openReportSheet({type:'cheer',goalId:g.id,targetUid:c.uid,name:c.n,text:c.t,after:()=>renderDetail()});
+  });
+}
+async function paneHarsh(pane,g){
+  if(g.published&&window.__fetchHarsh){
+    pane.innerHTML='<p class="waiting"><span class="dots"><i></i><i></i><i></i></span>読み込み中…</p>';
+    try{ g.harshRemote=(await window.__fetchHarsh(g.id)).filter(c=>!S.blocked[c.uid]); save(); }
+    catch(e){ console.warn('fetch harsh failed',e); }
+    if(!(route.name==='detail'&&route.id===g.id)) return;
+  }
+  const list=harshList(g);
+  pane.innerHTML=`<div class="harsh-zone" id="hz"></div>`;
+  const hz=document.getElementById('hz');
+  if(!g.unlocked){
+    hz.innerHTML=`<div class="lock" id="lock">
+      <svg class="lock-ico" viewBox="0 0 84 92" aria-hidden="true">
+        <path class="shackle" d="M22 42V28a20 20 0 0 1 40 0v14" fill="none" stroke="#FF4058" stroke-width="8" stroke-linecap="round"/>
+        <rect x="10" y="40" width="64" height="48" rx="10" fill="#2E2131" stroke="#FF4058" stroke-width="4"/>
+        <circle cx="42" cy="60" r="6" fill="#FF4058"/><rect x="39" y="62" width="6" height="12" rx="3" fill="#FF4058"/>
+      </svg>
+      <span class="count">${list.length}</span>
+      <h3>件の辛口コメントが届いています</h3>
+      <p>ここから先は「お前には無理」系の言葉です。見るかどうかはあなたが決めてください。悔しさを力に変えたい人向け。</p>
+      <label class="agree" for="agree-${g.id}"><input type="checkbox" id="agree-${g.id}"> 悪口が書かれていることを理解した</label>
+      <button class="hold" id="hold" disabled><span>読む</span></button>
+    </div>`;
+    const cb=hz.querySelector('input'),hold=document.getElementById('hold');
+    cb.onchange=()=>hold.disabled=!cb.checked;
+    // RT-014 A-2：長押し → 同意チェック＋1タップで解除
+    hold.onclick=()=>{ if(!cb.checked||g.unlocked) return; hold.style.setProperty('--p',1); unlock(); };
+    function unlock(){
+      g.unlocked=true;save();
+      document.getElementById('lock').classList.add('open');
+      hold.querySelector('span').textContent='解除しました';
+      setTimeout(()=>renderDetail(),650);
+    }
+    return;
+  }
+  const key=g.id+':h';
+  const max=Math.max(5,list.length);
+  hz.innerHTML=`<div class="gauge">${ICON.flame.replace('<svg','<svg width="16" height="16" style="color:#FF4058"')} 反骨ゲージ <span class="bar"><i id="gbar" style="width:${Math.min(100,g.fire/max*100)}%"></i></span><b id="gnum">${g.fire}</b></div><div id="hdeck"></div>
+    <div style="display:flex;justify-content:center;margin-top:14px"><button class="hbtn ghost" id="relock">${ICON.lock.replace('<svg','<svg width="14" height="14"')} もう一度ロックする</button></div>`;
+  const d=mountDeck(document.getElementById('hdeck'),{items:list,cls:'harsh',start:deckPos[key]||0,
+    card:(c,k)=>`<div class="corner tl" style="color:#FF4058">逆<span>${k+1}</span></div><div class="corner br" style="color:#FF4058">逆<span>${k+1}</span></div>
+      ${c.uid?'<button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>':''}
+      <div class="who"><span class="av">${esc(String(c.n||'？')[0])}</span><div><b>${esc(c.n)}</b><small>${ago(c.at)}</small></div></div>
+      <p class="msg">${esc(c.t)}</p>
+      <button class="hbtn" data-burn>見返してやる</button>`,
+    endHtml:()=>`<b>全部読んだ。あとはやるだけ。</b><span>反骨ゲージ ${g.fire}</span><button class="hbtn" id="again">もう一度めくる</button>`,
+    onEnd:s=>{s.querySelector('#again').onclick=()=>{deckPos[key]=0;renderDetail()}},
+    hint:'スワイプでめくる。言い返したいときは「見返してやる」<br>一部のカードは運営からお届けしています',onMove:i=>deckPos[key]=i});
+  d.stage.addEventListener('click',e=>{
+    if(e.target.closest('[data-report]')){ const c=list[d.i]; if(c) openReportSheet({type:'cheer',goalId:g.id,targetUid:c.uid,name:c.n,text:c.t,after:()=>renderDetail()}); return; }
+    if(!e.target.closest('[data-burn]'))return;
+    g.fire++;save();
+    document.getElementById('gnum').textContent=g.fire;
+    document.getElementById('gbar').style.width=Math.min(100,g.fire/max*100)+'%';
+    const b=document.createElement('div');b.className='burn';b.textContent='燃えてきた';d.stage.append(b);
+    setTimeout(()=>d.fly(1),350);
+  });
+  document.getElementById('relock').onclick=()=>{g.unlocked=false;deckPos[key]=0;save();renderDetail()};
+}
+
+/* ---------- feed ---------- */
+async function renderFeed(){
+  view.innerHTML=`<div class="sec-h"><h2>みんなの目標</h2><small></small></div>
+    <div id="fdeck"><p class="waiting"><span class="dots"><i></i><i></i><i></i></span>読み込み中…</p></div>`;
+  let items=[];
+  try{
+    const raw=await window.__fetchFeed();
+    const myUid=window.__uid&&window.__uid();
+    // 1つの目標につき、応援3人・辛口3人まで配る。カードごとに種類を指定
+    raw.filter(f=>f.ownerUid!==myUid && !S.blocked[f.ownerUid] && !f.achieved).forEach(f=>{
+      if(f.cheerOn!==false && (f.cheerTaken||0)<SLOTS && !S.given[f.id]) items.push({...f,kind:'cheer'});
+      if(f.harshOn && (f.harshTaken||0)<SLOTS && !S.givenH[f.id]) items.push({...f,kind:'harsh'});
+      // 今日「今日やった」を記録した目標は、記録への応援カードとして毎日出す
+      if(f.cheerOn!==false && f.lastLog && f.lastLog.day===dayKey(now()) && S.givenLog[f.id]!==dayKey(now())) items.push({...f,kind:'log'});
+    });
+    const logs=items.filter(x=>x.kind==='log').sort(()=>Math.random()-.5);
+    items=[...logs,...items.filter(x=>x.kind!=='log').sort(()=>Math.random()-.5)].slice(0,dailyLeft());
+  }catch(e){
+    console.error('feed failed',e);
+    if(route.name==='feed'){const h=document.getElementById('fdeck');if(h)h.innerHTML='<div class="empty">読み込みに失敗しました。<br>通信環境を確かめてください。</div>';}
+    return;
+  }
+  if(route.name!=='feed') return; // 読み込み中に別画面へ移っていたら中断
+  const host=document.getElementById('fdeck');
+  const small=view.querySelector('.sec-h small');
+  if(!items.length){ host.innerHTML=dailyLeft()<=0?`<div class="empty">今日の${DAILY_MAX}件をすべて送りました。<br>また明日、応援を届けましょう。</div>`:'<div class="empty">いま応援できる目標がありません。<br>時間をおくと、ほかの人の目標が届きます。</div>'; if(small)small.textContent=''; return; }
+  const leftLabel=()=>`残り${Math.max(0,items.length-d.i)}枚 · 今日あと${dailyLeft()}件`;
+  host.innerHTML='';
+  const done={};
+  const d=mountDeck(host,{items,cls:'feed',start:0,
+    canSwipe:(k,warn)=>{if(done[k])return true;if(warn){const e=view.querySelector('.top .err');if(e)e.textContent='コメントを送ると次へ進めます'}return false},
+    card:(f,k)=>{const h=f.kind==='harsh', lg=f.kind==='log';return `<div class="corner tl" style="color:${h?'#FF4058':'var(--blue)'}">${h?'逆':lg?'今':'応'}<span>${k+1}</span></div>
+      <button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>
+      <div class="owner">${avSpan(f.ownerName,f.ownerAvatar)}<div><b>${esc(f.ownerName)}</b><small>${leftText(f.due)} ·${h?'<b style="color:#FF4058">辛口でどうぞ</b>':lg?'<b style="color:var(--blue)">今日やった！応援して</b>':'<b style="color:var(--blue)">応援して</b>'}</small></div></div>
+      <h3>${esc(f.text)}</h3>
+      ${lg?`<p class="feedlog">今日やった：「${esc(f.lastLog.text)}」${num(f.lastLog.streak)>1?`<small>🔥 ${num(f.lastLog.streak)}日連続</small>`:''}</p>`:''}
+      <div class="chips">${(h?HARSH_QUICK:lg?LOG_QUICK:QUICK).map(q=>`<button class="chip" aria-pressed="false">${q}</button>`).join('')}</div>
+      <div class="send-row"><input id="cheer-${k}" maxlength="60" placeholder="${h?'ひとこと辛口を書く（暴言はNG）':'ひとこと応援を書く'}" autocomplete="off"><button class="btn primary" data-send disabled>送る</button></div>
+      <p class="err" role="status"></p>
+      <div class="stamp">${h?'送信済':'応援済'}</div>`},
+    endHtml:()=>`<b>ぜんぶ応援しました</b><span>あなたの応援がみんなに届きました</span><button class="btn sun" id="again">もう一度よみこむ</button>`,
+    onEnd:s=>{const a=s.querySelector('#again');if(a)a.onclick=()=>renderFeed()}});
+  d.stage.addEventListener('click',e=>{
+    if(e.target.closest('[data-report]')){const f=items[d.i];if(f)openReportSheet({type:'goal',goalId:f.id,targetUid:f.ownerUid,name:f.ownerName,text:f.text,after:()=>renderFeed()});return}
+    const top=d.stage.querySelector('.top');if(!top)return;
+    const inp=top.querySelector('input'),send=top.querySelector('[data-send]'),err=top.querySelector('.err');
+    const chip=e.target.closest('.chip');
+    if(chip){top.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===chip));inp.value=chip.textContent;send.disabled=false;err.textContent='';return}
+    if(e.target.closest('[data-send]')) submit(top,inp,err);
+  });
+  d.stage.addEventListener('input',e=>{const top=d.stage.querySelector('.top');if(!top)return;top.querySelector('[data-send]').disabled=!e.target.value.trim();top.querySelector('.err').textContent='';top.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.textContent===e.target.value))});
+  d.stage.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const top=d.stage.querySelector('.top');submit(top,e.target,top.querySelector('.err'))}});
+  if(small)small.textContent=leftLabel();
+  async function submit(top,inp,err){
+    const v=inp.value.trim(); if(!v)return;
+    const f=items[d.i]; if(!f)return;
+    const h=f.kind==='harsh', lg=f.kind==='log';
+    const msg=checkMsg(v,h); if(msg){err.textContent=msg;top.classList.remove('shake');void top.offsetWidth;top.classList.add('shake');return}
+    if(dailyLeft()<=0){err.textContent=`今日の${DAILY_MAX}件をすべて送りました`;return}
+    if(isOffline()){err.textContent=OFFLINE_MSG;return} // RT-015 O2：電波なしは送らない（ボタンは押せるまま）
+    top.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+    try{
+      if(lg) await window.__sendCheer(f.id,v,S.name,S.avatarS,true,f.lastLog.text); // 記録への応援は1日1件（uid_日付）
+      else if(h) await window.__sendHarsh(f.id,v,S.name,S.avatarS); else await window.__sendCheer(f.id,v,S.name,S.avatarS);
+      if(!lg) window.__bumpTaken(f.id,h?'harshTaken':'cheerTaken').catch(e=>console.warn('bump failed',e));
+    }
+    catch(ex){
+      console.error('send failed',ex);
+      if(lg){ S.givenLog[f.id]=dayKey(now()); save(); err.textContent='この目標には今日もう応援を送っています'; setTimeout(()=>{done[d.i]=true;d.fly(1)},900); return; }
+      err.textContent='送信に失敗しました。もう一度お試しください'; top.querySelectorAll('button,input').forEach(x=>x.disabled=false); return;
+    }
+    done[d.i]=true; if(lg){ S.givenLog[f.id]=dayKey(now()); S.sent++; } else if(h) S.givenH[f.id]=true; else { S.given[f.id]=true; S.sent++; }
+    useDaily(); countCheerDay(); save(); publishProfile();
+    top.querySelector('.stamp').classList.add('on');
+    setTimeout(()=>d.fly(1,()=>{if(small)small.textContent=leftLabel()}),550);
+  }
+}
+
+/* ---------- new goal ---------- */
+function openNew(tplIdx){
+  layer.innerHTML=`<div class="scrim" id="scrim"><form class="sheet" id="nf" aria-labelledby="nf-h">
+    <h2 id="nf-h">新しい目標カード</h2>
+    <div class="field"><span>見本（押すと下に入ります）</span></div>
+    <div class="tpl-row" id="nf-tpl">${GOAL_TEMPLATES.map((_,i)=>tplBtn(i,false)).join('')}</div>
+    <label class="field"><span>目標</span><textarea id="goal-text" rows="2" maxlength="50" placeholder="例：3か月で5kg痩せる" required></textarea></label>
+    <label class="field"><span>期限（任意）</span><input type="date" id="goal-due" value="${plusDays(30)}" min="${plusDays(1)}"></label>
+    <label class="agree" for="goal-nodue"><input type="checkbox" id="goal-nodue"> 期限なしで続ける</label>
+    <div class="field"><span>プラン（両方えらべます）</span></div>
+    <div class="plans">
+      <label class="plan c" for="plan-cheer"><input type="checkbox" id="plan-cheer" checked><span class="tick">${ICON.check}</span><b>応援プラン</b><small>公開すると、ほかの人から応援コメントが届く。</small></label>
+      <label class="plan h" for="plan-harsh"><input type="checkbox" id="plan-harsh"><span class="tick">${ICON.check}</span><b>逆境プラン</b><small>辛口コメントが届く。ロック付きで、見るかは自分次第。</small></label>
+    </div>
+    <label class="agree" for="goal-public"><input type="checkbox" id="goal-public"> みんなに公開する（あとからでも公開できます）</label>
+    <p class="err" id="nf-err" role="status"></p>
+    <div class="sheet-actions"><button type="button" class="btn" id="nf-cancel">やめる</button><button class="btn primary" id="nf-go">作る</button></div>
+  </form></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('nf-cancel').onclick=close;
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  // 見本を押すと 目標・期限・プラン が入るだけ（公開はしない）
+  const useTpl=i=>{
+    const t=GOAL_TEMPLATES[i]; if(!t) return;
+    document.getElementById('goal-text').value=tplText(t);
+    document.getElementById('goal-due').value=plusDays(t.days);
+    document.getElementById('goal-nodue').checked=false;document.getElementById('goal-due').disabled=false;
+    document.getElementById('plan-cheer').checked=!!t.cheer;
+    document.getElementById('plan-harsh').checked=!!t.harsh;
+    document.getElementById('nf-err').textContent='';
+    document.querySelectorAll('#nf-tpl [data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tpl===i)));
+  };
+  document.querySelectorAll('#nf-tpl [data-tpl]').forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>useTpl(+b.dataset.tpl)});
+  const noDueCb=document.getElementById('goal-nodue');
+  noDueCb.onchange=()=>{document.getElementById('goal-due').disabled=noDueCb.checked};
+  if(Number.isInteger(tplIdx)) useTpl(tplIdx);
+  else setTimeout(()=>document.getElementById('goal-text').focus(),50);
+  document.getElementById('nf').onsubmit=e=>{
+    e.preventDefault();
+    const text=document.getElementById('goal-text').value.trim();
+    const noDue=document.getElementById('goal-nodue').checked;
+    const due=noDue?'':document.getElementById('goal-due').value;
+    const c=document.getElementById('plan-cheer').checked,h=document.getElementById('plan-harsh').checked;
+    const err=document.getElementById('nf-err');
+    if(!text){err.textContent='目標を書いてください';return}
+    if(hasBad(text)){err.textContent='不適切な表現が含まれています。書き直してください';return}
+    if(!c&&!h){err.textContent='プランを1つ以上えらんでください';return}
+    // 5分後に運営の自動カード（一般的な名前・1日で消える）が2件ずつ届く（applyAutoComments）
+    const g={id:'g'+now()+Math.random().toString(36).slice(2,7),text,due:due||'',noDue:!due,cheerOn:c,harshOn:h,unlocked:false,fire:0,cheers:[],harsh:[],pending:0,created:now(),autoAt:now()+AUTO_DELAY};
+    const pub=document.getElementById('goal-public').checked;
+    S.goals.push(g);notify('goal',`「${short(text)}」を目標に設定しました`);save();close();
+    setTimeout(applyAutoComments,AUTO_DELAY+1000);
+    // RT-014 B：既定は非公開（記録だけ）。公開は任意（作成時のチェック or 詳細の「みんなに公開する」）
+    if(pub) publishNewGoal(g);
+    else { go('detail',{id:g.id,tab:g.cheerOn?'cheer':'harsh'}); toastMsg('目標を作りました（非公開）。公開はいつでもできます'); }
+  };
+}
+
+/* ---------- 目標を公開（みんなのフィードへ） ---------- */
+async function publishNewGoal(g){
+  layer.innerHTML=`<div class="send" role="dialog" aria-label="目標を公開中"><div class="send-in">
+    <div class="sendcard" id="sc"><div class="corner tl">目<span>NEW</span></div>${esc(g.text)}</div>
+    <p class="send-msg" id="sm" aria-live="polite"><small>みんなのフィードに公開中…</small></p>
+    <button class="btn primary block" id="sok" hidden>応援を見にいく</button>
+  </div></div>`;
+  let ok=true;
+  try{ await window.__publishGoal({id:g.id,text:g.text,due:g.due,name:S.name,avatar:S.avatarS,cheerOn:g.cheerOn,harshOn:g.harshOn}); g.published=true; save(); }
+  catch(e){ console.error('publish failed',e); ok=false; }
+  // あとから公開したとき：それまでの「今日やった」を公開側にも反映
+  if(ok&&Array.isArray(g.logs)&&g.logs.length) syncLatestLog(g);
+  const auto=g.autoDone?'':`5分後に${g.cheerOn&&g.harshOn?'応援と辛口が2件ずつ':g.cheerOn?'応援が2件':'辛口が2件'}届きます`;
+  await sleep(600);
+  const sc=document.getElementById('sc'); if(sc) sc.classList.add('gone');
+  const sm=document.getElementById('sm');
+  if(sm) sm.innerHTML = ok
+    ? `<b>みんなのフィードに公開しました</b><small>${auto||'ほかの人からの応援が届くのを待ちましょう'}</small>`
+    : `<b>公開できませんでした</b><small>通信環境を確かめて、もう一度お試しください</small>`;
+  const okb=document.getElementById('sok');
+  if(okb){ okb.hidden=false; okb.focus(); okb.onclick=()=>{ layer.innerHTML=''; go('detail',{id:g.id,tab:g.cheerOn?'cheer':'harsh'}); }; }
+}
+
+/* ---------- send animation ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function sendAnimation(g){
+  const cheerTo=g.cheerOn?pick(CHEER_PEOPLE,5):[];
+  const harshTo=g.harshOn?pick(HARSH_PEOPLE,5).map(n=>({n})):[];
+  const row=(arr,cls,label)=>arr.length?`<div class="row-label">${label}</div><div class="targets ${cls}">${arr.map(p=>`<div class="tg"><span class="av" style="--c:${p.c||'#333'}">${esc(p.n[0])}</span><span class="ok">${ICON.check}</span><small>${esc(p.n)}</small></div>`).join('')}</div>`:'';
+  layer.innerHTML=`<div class="send" role="dialog" aria-label="目標を送信中"><div class="send-in">
+    ${row(cheerTo,'c','応援メンバー')}${row(harshTo,'h','裏・辛口メンバー')}
+    <div class="sendcard" id="sc"><div class="corner tl">目<span>NEW</span></div>${esc(g.text)}</div>
+    <p class="send-msg" id="sm" aria-live="polite"><small>シャッフル中…</small></p>
+    <button class="btn primary block" id="sok" hidden>応援が届くのを見る</button>
+  </div></div>`;
+  const sc=document.getElementById('sc');
+  await sleep(700);
+  const r=sc.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const shu=document.createElement('div');shu.className='shu';shu.textContent='シューッ';shu.style.left=cx+'px';shu.style.top=(cy-60)+'px';document.body.append(shu);
+  setTimeout(()=>shu.remove(),800);
+  const tgs=[...layer.querySelectorAll('.tg')];
+  const anims=tgs.map((t,i)=>{
+    const a=t.querySelector('.av').getBoundingClientRect();
+    const m=document.createElement('div');m.className='mini'+(t.closest('.targets').classList.contains('h')?' h':'');
+    m.style.left=cx+'px';m.style.top=cy+'px';document.body.append(m);
+    const dx=a.left+a.width/2-cx,dy=a.top+a.height/2-cy,rot=(Math.random()*60-30);
+    const an=m.animate([
+      {transform:'translate(0,0) rotate(0) scale(1)',opacity:1,filter:'blur(0)'},
+      {transform:`translate(${dx*.55}px,${dy*.55}px) rotate(${rot}deg) scale(.8,1.2)`,opacity:1,filter:'blur(1.5px)',offset:.6},
+      {transform:`translate(${dx}px,${dy}px) rotate(${rot*2}deg) scale(.25)`,opacity:0,filter:'blur(0)'}
+    ],{duration:560,delay:i*80,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'});
+    return an.finished.then(()=>{m.remove();t.classList.add('got')});
+  });
+  sc.classList.add('gone');
+  await Promise.all(anims);
+  await sleep(250);
+  const sm=document.getElementById('sm');
+  sm.innerHTML=g.cheerOn?`<b>5人に勝手に送信されました</b><small>${g.harshOn?'裏の辛口5人にも送信済み（ロック中）':'ポジティブな応援がこれから届きます'}</small>`:`<b>辛口5人に勝手に送信されました</b><small>コメントはロックされて届きます</small>`;
+  const ok=document.getElementById('sok');ok.hidden=false;ok.focus();
+  ok.onclick=()=>{layer.innerHTML='';go('detail',{id:g.id,tab:g.cheerOn?'cheer':'harsh'});startArrivals(g,cheerTo,harshTo)};
+}
+
+function startArrivals(g,cheerTo,harshTo){
+  g.pending=cheerTo.length;
+  cheerTo.forEach((p,i)=>setTimeout(()=>{
+    g.cheers.push({n:p.n,c:p.c,t:fill(CHEERS[Math.floor(Math.random()*CHEERS.length)],g.text),at:now()});
+    g.pending--;save();toast(p);
+    if(route.name==='detail'&&route.id===g.id&&(route.tab||'cheer')==='cheer') renderDetail();
+    else if(route.name==='home') renderHome();
+  },1400+i*1700+Math.random()*600));
+  harshTo.forEach((p,i)=>setTimeout(()=>{
+    g.harsh.push({n:p.n,t:fill(HARSHES[Math.floor(Math.random()*HARSHES.length)],g.text),at:now()});save();
+    if(route.name==='detail'&&route.id===g.id&&route.tab==='harsh'&&!g.unlocked) renderDetail();
+  },2200+i*2100));
+}
+function toast(p){
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.innerHTML=`<span class="av" style="--c:${p.c}">${esc(p.n[0])}</span>${esc(p.n)}さんから応援が届きました`;
+  document.body.append(t);setTimeout(()=>t.remove(),3100);
+}
+// RT-015：運営になりすませる名前か（全角・大文字もそろえて見る）
+// 語の一覧は shared/reserved-names.json が正。下の1行は scripts/sync-reserved-names.js が書き換える（手で直さない）
+/*@reserved-names*/const RESERVED_NAMES=["運営","公式","管理者","管理人","ルーター","スタッフ","サポート","rooter","official","admin","staff","support"];/*@end*/
+// RT-015 見えない文字：制御文字・ゼロ幅・向きの記号などを消す（絵文字をつなぐ ZWJ だけは残す）
+const INVIS=/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u180E\u200B\u200C\u200E\u200F\u2028-\u202E\u2060-\u206F\u3164\uFE00-\uFE0E\uFEFF\uFFA0\uFFF9-\uFFFB]/g;
+function cleanName(s){ return String(s||'').replace(INVIS,'').replace(/\u200D(?!\p{Extended_Pictographic})/gu,'').trim(); }
+function reservedName(s){
+  const t=cleanName(s).replace(/\u200D/g,'').normalize('NFKC').toLowerCase();
+  return RESERVED_NAMES.some(w=>t.includes(w));
+}
+// B2-20261206-01：定型文チップは入力中の文字を上書きしない（後ろに足す／同じ文が入っていれば足さない／文字数を超えるなら足さずに知らせる）
+function quickLogText(cur,q,max){const v=String(cur||'').replace(/\s+$/,'');if(!v.trim())return {text:q,full:false};if(v.includes(q))return {text:v,full:false};const n=v+'、'+q;if(max>0&&n.length>max)return {text:v,full:true};return {text:n,full:false};}
+function addQuickLog(i,q){if(!i)return;const r=quickLogText(i.value,q,i.maxLength);i.value=r.text;if(r.full)toastMsg('文字数がいっぱいです（'+i.maxLength+'文字まで）');i.focus();try{const L=i.value.length;i.setSelectionRange(L,L);}catch(e){}}
+function toastMsg(text,action){
+  document.querySelectorAll('.toast.act').forEach(x=>x.remove());
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.textContent=text;
+  if(action){
+    // 取り消しボタン付き：押しやすいよう長めに出す
+    t.classList.add('act');
+    const b=document.createElement('button');b.type='button';b.className='toast-btn';b.textContent=action.label;
+    b.onclick=()=>{t.remove();action.onClick()};
+    t.append(b);
+  }
+  document.body.append(t);setTimeout(()=>t.remove(),action?6100:3100);
+}
+/* ---------- 通報・ブロック ---------- */
+function blockUser(uid,name,after){
+  if(!uid){toastMsg('このユーザーはブロックできません');return}
+  S.blocked[uid]=name||'ユーザー'; save();
+  cutOffBlocked(uid);
+  toastMsg((name||'ユーザー')+'さんをブロックしました');
+  if(after) after();
+}
+// RT-015 R2：ブロック＝友達も解除。端末の友達・フォロー・申請から外し、サーバーの follows も両向き消す
+function cutOffBlocked(uid){
+  if(!uid||!S) return;
+  delete S.friends[uid]; delete S.follows[uid];
+  followReqs=followReqs.filter(r=>r.from!==uid);
+  save();
+  try{ if(window.__followRemoveWith) window.__followRemoveWith(uid).catch(e=>console.warn('unfollow on block failed',e)); }catch(e){ console.warn('unfollow on block failed',e); }
+}
+function openReportSheet(ctx){
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
+    <h2>通報・ブロック</h2>
+    <p class="lead" style="margin:0 0 14px">${ctx.type==='goal'?'この目標':'この応援コメント'}（${esc(ctx.name||'相手')}）を通報、またはユーザーをブロックできます。</p>
+    <div class="field"><span>通報の理由</span>
+      <div class="chips" id="rp-reasons">
+        <button type="button" class="chip" data-r="不適切・攻撃的" aria-pressed="false">不適切・攻撃的</button>
+        <button type="button" class="chip" data-r="いやがらせ" aria-pressed="false">いやがらせ</button>
+        <button type="button" class="chip" data-r="スパム・宣伝" aria-pressed="false">スパム・宣伝</button>
+        <button type="button" class="chip" data-r="その他" aria-pressed="false">その他</button>
+      </div>
+    </div>
+    <div class="sheet-actions" style="flex-direction:column;gap:10px">
+      <button type="button" class="btn block" id="rp-report">選んだ理由で通報する</button>
+      <button type="button" class="btn primary block" id="rp-block">このユーザーをブロック</button>
+      <button type="button" class="btn block" id="rp-close">閉じる</button>
+    </div>
+  </div></div>`;
+  let reason='';
+  const close=()=>layer.innerHTML='';
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('rp-close').onclick=close;
+  const box=document.getElementById('rp-reasons');
+  box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;reason=b.dataset.r;box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+  document.getElementById('rp-report').onclick=async()=>{
+    if(!reason){toastMsg('理由を選んでください');return}
+    try{ await window.__report({type:ctx.type,goalId:ctx.goalId,targetUid:ctx.targetUid,reason,text:ctx.text}); }
+    catch(e){ console.error('report failed',e); }
+    if(ctx.targetUid){ S.blocked[ctx.targetUid]=ctx.name||'ユーザー'; save(); cutOffBlocked(ctx.targetUid); } // 通報した相手は非表示に＋友達も解除
+    close(); toastMsg('通報しました。24時間以内に確認します');
+    if(ctx.after) ctx.after();
+  };
+  document.getElementById('rp-block').onclick=()=>{ close(); blockUser(ctx.targetUid,ctx.name,ctx.after); };
+}
+
+/* ---------- auth & boot ---------- */
+function authErr(e){
+  const c=(e&&e.code)||'';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')) return 'メールまたはパスワードが違います';
+  if(c.includes('email-already-in-use')) return 'このメールは登録済みです。「ログイン」からお進みください';
+  if(c.includes('invalid-email')) return 'メールアドレスの形式が正しくありません';
+  if(c.includes('weak-password')||c.includes('Password should be')) return 'パスワードは6文字以上にしてください';
+  if(c.includes('network')) return 'ネットワークに接続できません。通信環境をご確認ください';
+  if(c.includes('too-many-requests')) return '試行が多すぎます。しばらくしてからお試しください';
+  return 'エラーが発生しました'+(c?'（'+c+'）':'');
+}
+function showAuth(mode){
+  const isLogin = mode!=='signup';
+  document.querySelector('.app').hidden=true;
+  document.querySelector('.nav').hidden=true;
+  const ab=document.getElementById('acctBtn'); if(ab) ab.hidden=true;
+  const bb=document.getElementById('bellBtn'); if(bb) bb.hidden=true;
+  layer.innerHTML=`<div class="auth"><form class="auth-box" id="af" novalidate>
+    <div class="brand"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><h2>rooter</h2><p class="sub">自分の目標に毎日応援が届く</p></div>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="${isLogin}" data-m="login">ログイン</button>
+      <button type="button" role="tab" aria-selected="${!isLogin}" data-m="signup">新規登録</button>
+    </div>
+    <label class="field"><span>メールアドレス</span><input type="email" id="a-email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
+    <label class="field"><span>パスワード（6文字以上）</span><input type="password" id="a-pw" autocomplete="${isLogin?'current-password':'new-password'}" placeholder="••••••"></label>
+    <p class="err" id="a-err" role="status"></p>
+    <button class="btn primary block" id="a-go" type="submit">${isLogin?'ログイン':'新規登録'}</button>
+    <p class="auth-switch">${isLogin?'アカウントがない方は':'登録済みの方は'} <button type="button" class="link" data-m="${isLogin?'signup':'login'}">${isLogin?'新規登録する':'ログインする'}</button></p>
+  </form></div>`;
+  const err=document.getElementById('a-err');
+  layer.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>showAuth(b.dataset.m));
+  document.getElementById('af').onsubmit=async e=>{
+    e.preventDefault();
+    const email=document.getElementById('a-email').value.trim();
+    const pw=document.getElementById('a-pw').value;
+    const go=document.getElementById('a-go');
+    err.textContent='';
+    if(!email||!pw){err.textContent='メールとパスワードを入力してください';return}
+    if(pw.length<6){err.textContent='パスワードは6文字以上にしてください';return}
+    if(!window.__auth){err.textContent='準備中です。少し待ってからお試しください';return}
+    go.disabled=true; go.textContent='処理中…';
+    try{
+      authEvent=isLogin?'login':'signup'; // bootWithUser で通知にする
+      if(isLogin) await window.__auth.login(email,pw);
+      else await window.__auth.signup(email,pw);
+      // 成功すると onAuthStateChanged が発火し bootWithUser が走る
+    }catch(ex){
+      authEvent='';
+      err.textContent=authErr(ex);
+      go.disabled=false; go.textContent=isLogin?'ログイン':'新規登録';
+    }
+  };
+  setTimeout(()=>{const el=document.getElementById('a-email');if(el)el.focus()},60);
+}
+/* ---------- プロフィール（アイコン・応援実績） ---------- */
+const LOGO_SRC=document.querySelector('.logo-icon').src; // ヘッダーのアプリアイコンを使い回す
+const PERSON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>';
+const avatarHtml=()=>S&&S.avatar?`<img src="${esc(S.avatar)}" alt="">`:PERSON_SVG;
+function renderAcctBtn(){ const b=document.getElementById('acctBtn'); if(b) b.innerHTML=avatarHtml(); }
+// ほかの人の丸アイコン。写真があれば写真、なければ名前の1文字目
+const avSpan=(name,pic,color)=>`<span class="av" style="--c:${color||colorFor(name)}">${typeof pic==='string'&&pic.startsWith('data:image/')?`<img src="${esc(pic)}" alt="">`:esc(String(name||'？')[0])}</span>`;
+// ほかの人に見せる用の小さい写真（96px）
+function smallAvatar(src){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,0,0,96,96);res(c.toDataURL('image/jpeg',.8))};
+    img.onerror=()=>res('');
+    img.src=src;
+  });
+}
+// 自分の公開中の目標と送った応援に、今の写真を反映する
+function syncAvatar(){
+  if(!S||!window.__syncAvatar) return;
+  window.__syncAvatar(S.avatarS||'',S.goals.filter(g=>g.published).map(g=>g.id),Object.keys(S.given||{}));
+}
+// 端末のローカル日付（YYYY-MM-DD）
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// 応援を送ったら呼ぶ。同じ日は1回分だけ、前日から続いていれば+1、途切れていれば1からやり直し
+function countCheerDay(){
+  const today=dayKey(now()), yest=dayKey(now()-864e5);
+  if(S.cheerLastDay===today) return;
+  S.cheerStreak = S.cheerLastDay===yest ? (S.cheerStreak||0)+1 : 1;
+  S.cheerLastDay=today;
+  const n=S.cheerStreak;
+  if([3,7,10,30,50].includes(n)||(n>=100&&n%100===0)) notify('streak',`応援の連続日数が${n}日になりました！`);
+}
+// 今日か昨日に送っていれば継続中。1日でも空いたら0
+function currentStreak(){
+  if(!S||!S.cheerLastDay) return 0;
+  return (S.cheerLastDay===dayKey(now())||S.cheerLastDay===dayKey(now()-864e5)) ? (S.cheerStreak||0) : 0;
+}
+// 選んだ写真を正方形に切り抜いて小さくする（サーバー保存用）
+function shrinkImage(file,size=256){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const s=Math.min(img.naturalWidth,img.naturalHeight);
+      const c=document.createElement('canvas'); c.width=c.height=size;
+      c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,size,size);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',.82));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image load failed'))};
+    img.src=url;
+  });
+}
+function openAccount(){
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
+    <h2>プロフィール</h2>
+    <div class="pf-head">
+      <label class="pf-av" aria-label="プロフィール画像を変更">${avatarHtml()}<input type="file" id="pf-file" accept="image/*"></label>
+      <small>タップして写真を変更</small>
+    </div>
+    <div class="pf-stats">
+      <div class="pf-stat"><span>送った応援</span><b>${S?S.sent||0:0}<small>回</small></b></div>
+      <div class="pf-stat"><span>応援の連続日数</span><b>${currentStreak()}<small>日</small></b></div>
+    </div>
+    <button type="button" class="btn" id="ac-invite" style="width:100%;margin:0 0 16px">友達を招待</button>
+    <label class="field"><span>ニックネーム（ほかの人に表示されます）</span><input id="ac-name" maxlength="16" placeholder="なまえ" value="${esc(S&&S.name||'')}"></label>
+    <p class="lead" style="margin:-6px 0 16px">ログイン中: <b style="color:var(--ink)">${esc(acctEmail)}</b></p>
+    ${(()=>{const fs=S?Object.entries(S.friends||{}):[];return `<div class="field"><span>友達（${fs.length}人）</span>${fs.length?`<div class="blocklist">${fs.map(([u,f])=>`<div class="blockrow"><button type="button" class="frow" data-friend="${esc(u)}">${avSpan(f.n,f.a)}<span>${esc(f.n)}</span><small>見る ›</small></button><button type="button" data-unfriend="${esc(u)}">解除</button></div>`).join('')}</div>`:'<p class="nempty" style="text-align:left;padding:4px 0 10px">応援してくれた人の応援カードから「フォロー」できます</p>'}</div>`})()}
+    ${(()=>{const ks=S?Object.keys(S.blocked||{}):[];return ks.length?`<div class="field"><span>ブロック中のユーザー</span><div class="blocklist">${ks.map(u=>`<div class="blockrow"><span>${esc(S.blocked[u]||'ユーザー')}</span><button type="button" data-unblock="${esc(u)}">解除</button></div>`).join('')}</div></div>`:''})()}
+    <div class="sheet-actions"><button class="btn" id="ac-logout">ログアウト</button><button class="btn primary" id="ac-save">保存して閉じる</button></div>
+    <p style="text-align:center;margin:18px 0 0"><button type="button" id="ac-delete" style="background:none;border:0;color:#c0392b;font-size:13px;text-decoration:underline;padding:6px">${SHOW_DELETE?'アカウントを削除する':'アカウントの削除を依頼する'}</button></p>
+  </div></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  layer.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{ if(S){ delete S.blocked[b.dataset.unblock]; save(); } openAccount(); });
+  document.getElementById('pf-file').onchange=async e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f||!S) return;
+    try{ S.avatar=await shrinkImage(f); S.avatarS=await smallAvatar(S.avatar); save(); syncAvatar(); renderAcctBtn(); layer.querySelector('.pf-av').firstChild.outerHTML=avatarHtml(); toastMsg('プロフィール画像を変更しました'); }
+    catch(ex){ console.error('avatar failed',ex); toastMsg('画像を読み込めませんでした'); }
+  };
+  document.getElementById('ac-save').onclick=()=>{
+    const v=cleanName(document.getElementById('ac-name').value);
+    // RT-015 なりすまし名前：運営・公式などを名乗る名前は使えない（サーバーのルールでも拒否）
+    if(v&&reservedName(v)){ toastMsg('「運営」「公式」などを含む名前は使えません'); return; }
+    if(v&&S){ S.name=v; save(); publishProfile(); }
+    close();
+  };
+  document.getElementById('ac-invite').onclick=shareInvite;
+  layer.querySelectorAll('[data-friend]').forEach(b=>b.onclick=()=>{ close(); go('friend',{uid:b.dataset.friend}); });
+  document.getElementById('ac-logout').onclick=async()=>{ try{ if(window.__clearPushToken) await window.__clearPushToken(); }catch(e){} toNative({type:'loggedOut'}); _logStateKey=''; try{ await window.__auth.logout(); }catch(e){} };
+  document.getElementById('ac-delete').onclick=()=>SHOW_DELETE?openDeleteAccount():openDeleteRequest();
+  layer.querySelectorAll('[data-unfriend]').forEach(b=>b.onclick=async()=>{
+    const u=b.dataset.unfriend; if(!confirm(`${S.friends[u]?.n||'このユーザー'}さんを友達から外しますか？`)) return;
+    try{ await window.__followRemoveWith(u); }catch(e){ console.error('unfriend failed',e); }
+    delete S.friends[u]; delete S.follows[u]; save(); openAccount();
+  });
+}
+
+/* ---------- アカウント削除の依頼（1.4.1・RT-006） ---------- */
+// SHOW_DELETE=false の間は即削除を出さず、プライバシーポリシー7章（削除はお問い合わせへ）どおりメールで依頼してもらう。
+// firestore.rules のデプロイとポリシー更新が済んだら 1.4.2 で true にする（下の openDeleteAccount がそのまま動く）。
+const SHOW_DELETE=false;
+const DELETE_REQUEST_TO='test@example.invalid'; // ポリシー11章のお問い合わせ先と同じ
+const POLICY_URL='https://is-inn.github.io/privacy-policy/mokuhyou-comment/privacy/';
+function openDeleteRequest(){
+  const subject='【rooter】アカウント削除の依頼';
+  const body=`アカウントの削除を依頼します。\n\nログイン中のメールアドレス：${acctEmail||''}\n\n（このまま送信してください。運営が確認のうえ、目標・応援・プロフィール・ログイン用アカウントを削除し、メールでお知らせします）`;
+  const href=`mailto:${DELETE_REQUEST_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
+    <h2>アカウントの削除を依頼</h2>
+    <p class="lead" style="color:var(--ink)">下のボタンからメールを送ると、運営が確認のうえ<b>14日以内</b>にアカウントを削除し、メールでお知らせします。</p>
+    <ul class="lead" style="padding-left:18px;margin-top:-6px">
+      <li>あなたの目標と、目標に届いた応援・辛口コメント・いいね</li>
+      <li>あなたがほかの人に送った応援・辛口コメント・いいね</li>
+      <li>プロフィール（ニックネーム・写真）・友達のつながり・通知</li>
+      <li>ログイン用のアカウント（${esc(acctEmail)}）</li>
+    </ul>
+    <p class="lead">メールが開かないときは <b style="color:var(--ink)">${esc(DELETE_REQUEST_TO)}</b> まで、ログイン中のメールアドレスを書いてお送りください。<br><a href="${POLICY_URL}">プライバシーポリシー（7. データの削除）</a></p>
+    <div class="sheet-actions"><button class="btn" id="dr-cancel">やめる</button><a class="btn primary" id="dr-go" href="${href}" style="background:#c0392b;border-color:#c0392b;text-align:center;text-decoration:none">メールで削除を依頼する</a></div>
+  </div></div>`;
+  document.getElementById('dr-cancel').onclick=()=>openAccount();
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')openAccount()};
+}
+
+/* ---------- アカウント削除（Apple 5.1.1(v)・RT-005） ---------- */
+// 確認 → パスワードで本人確認 → 目標・応援・プロフィールなどを消す → ログインのユーザーも消す → ログイン前の画面へ
+function openDeleteAccount(){
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
+    <h2>アカウントを削除</h2>
+    <p class="lead" style="color:var(--ink)">この操作は<b>元に戻せません</b>。次のものがすべて消えます。</p>
+    <ul class="lead" style="padding-left:18px;margin-top:-6px">
+      <li>あなたの目標と、目標に届いた応援・辛口コメント・いいね</li>
+      <li>あなたがほかの人に送った応援・辛口コメント・いいね</li>
+      <li>プロフィール（ニックネーム・写真）・友達のつながり・通知</li>
+      <li>ログイン用のアカウント（${esc(acctEmail)}）</li>
+    </ul>
+    <label class="field"><span>確認のため、パスワードを入力してください</span><input id="del-pw" type="password" autocomplete="current-password" placeholder="パスワード"></label>
+    <p class="lead" id="del-msg" style="color:#c0392b;min-height:1em"></p>
+    <div class="sheet-actions"><button class="btn" id="del-cancel">やめる</button><button class="btn primary" id="del-go" style="background:#c0392b;border-color:#c0392b">削除する</button></div>
+  </div></div>`;
+  const msg=t=>{ const m=document.getElementById('del-msg'); if(m) m.textContent=t; };
+  document.getElementById('del-cancel').onclick=()=>openAccount();
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')openAccount()};
+  const btn=document.getElementById('del-go');
+  btn.onclick=async()=>{
+    const pw=document.getElementById('del-pw').value;
+    if(!pw){ msg('パスワードを入力してください'); return; }
+    if(!confirm('本当にアカウントを削除しますか？この操作は元に戻せません。')) return;
+    btn.disabled=true; btn.textContent='削除しています…'; msg('');
+    try{
+      clearTimeout(_saveT); // 消したあとに保存し直さない
+      const friendUids=S?Object.keys(S.friends||{}):[];
+      const givenGoalIds=S?Object.keys(S.given||{}):[];
+      await window.__deleteAccount(pw,{friendUids,givenGoalIds});
+      toNative({type:'loggedOut'}); _logStateKey='';
+      try{ localStorage.removeItem(cacheKey); }catch(e){}
+      layer.innerHTML=''; toastMsg('アカウントを削除しました');
+      // ログインのユーザーが消えると onAuthStateChanged → ログイン前の画面へ
+    }catch(e){
+      console.error('delete account failed',e);
+      const c=e&&e.code||'';
+      msg(c==='auth/wrong-password'||c==='auth/invalid-credential'?'パスワードが違います':
+          c==='auth/too-many-requests'?'しばらく待ってからもう一度お試しください':
+          c==='auth/network-request-failed'?'通信できませんでした。電波のよい所でもう一度お試しください':
+          '削除できませんでした。もう一度お試しください');
+      btn.disabled=false; btn.textContent='削除する';
+    }
+  };
+}
+
+/* ---------- 通知センター ---------- */
+// ほかの人の受信箱へ通知を送る（自分の名前と写真つき）
+const sendInbox=(to,n)=>window.__inboxSend?window.__inboxSend(to,{...n,fromName:S.name,fromAvatar:S.avatarS||''}):Promise.resolve();
+let authEvent='', socialTimer=null, followReqs=[];
+const NICON={like:'♥',welcome:'🎉',login:'🔑',cheers:'💛',goal:'🎯',deadline:'⏰',streak:'🔥',follow_req:'🤝',follow_ok:'🤝',achieved:'🏆',log:'✅',logy:'✅'};
+// 自分の通知に1件足す（新しい順、最大100件）
+function notify(type,text,from){
+  if(!S) return;
+  if(!Array.isArray(S.notifs)) S.notifs=[];
+  S.notifs.unshift({id:'n'+now()+Math.random().toString(36).slice(2,6),type,text,at:now(),read:false,...(from?{fn:from.n,fa:from.a||''}:{})});
+  S.notifs=S.notifs.slice(0,100);
+  save(); renderBell();
+}
+function renderBell(){
+  const b=document.getElementById('bellBadge'); if(!b||!S) return;
+  const n=(S.notifs||[]).filter(x=>!x.read).length+followReqs.length;
+  b.hidden=!n; b.textContent=n>99?'99+':n;
+}
+function openNotifs(){
+  const list=S.notifs||[];
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
+    <h2>通知</h2>
+    ${followReqs.length?`<div class="row-label" style="margin:0 0 8px">フォロー申請</div><div class="nlist">${followReqs.map(r=>`
+      <div class="nrow unread">${avSpan(r.fromName,r.fromAvatar)}<div class="nt"><b>${esc(r.fromName||'ユーザー')}</b>さんからフォロー申請が届きました</div>
+        <div class="acts"><button class="pri" data-accept="${esc(r.id)}">承認</button><button data-reject="${esc(r.id)}">拒否</button></div></div>`).join('')}</div>`:''}
+    <div class="nlist">${list.length?list.map(x=>`
+      <div class="nrow${x.read?'':' unread'}">${x.fn!==undefined?avSpan(x.fn,x.fa):`<span class="nico" aria-hidden="true">${NICON[x.type]||'🔔'}</span>`}<div class="nt">${esc(x.text)}<small>${ago(x.at)}</small></div></div>`).join(''):'<p class="nempty">まだ通知はありません</p>'}</div>
+    <div class="sheet-actions"><button class="btn primary" id="n-close">閉じる</button></div>
+  </div></div>`;
+  const close=()=>{layer.innerHTML='';};
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('n-close').onclick=close;
+  layer.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>answerFollow(b.dataset.accept,true));
+  layer.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>answerFollow(b.dataset.reject,false));
+  // 開いたら既読にする
+  if(list.some(x=>!x.read)){ list.forEach(x=>x.read=true); save(); renderBell(); }
+}
+// 期限の30日前（作ったときに30日より先だった目標だけ）
+function checkDeadlines(){
+  S.goals.forEach(g=>{
+    if(g.achieved||g.sample||g.n30||!g.due) return;
+    const left=daysLeft(g.due), total=Math.ceil((new Date(g.due+'T23:59:59')-g.created)/864e5);
+    if(total>30&&left<=30&&left>0){ g.n30=true; notify('deadline',`「${short(g.text)}」の期限まで${left}日になりました`); }
+  });
+}
+// RT-007 新しいカードを数える：件数ではなくカードの ID（運営カードは op_日付）で「まだ見ていない」を判断する
+// （前日分が消えて今日の1枚に入れ替わると件数は同じ → 件数だけだと知らせが出なかった）
+// 初回（ID の控えが無い旧データ）は今までどおり件数で数え、その時点の ID を控える
+function newCardDiff(items,seenIds,seenCount){
+  const ids=items.map(c=>c.id).filter(Boolean);
+  let added;
+  if(Array.isArray(seenIds)){ const s=new Set(seenIds); added=ids.filter(id=>!s.has(id)).length; }
+  else added=Math.max(0,items.length-(seenCount||0));
+  return {added,ids};
+}
+// 前回から届いた応援の数をまとめて1件の通知にする
+async function checkNewCheers(){
+  if(!window.__fetchCheers) return;
+  let added=0;
+  for(const g of S.goals.filter(x=>x.published).slice(0,15)){
+    try{
+      const real=(await window.__fetchCheers(g.id)).filter(c=>!S.blocked[c.uid]);
+      const cd=newCardDiff(real,g.cheersSeenIds,g.cheersSeen??g.cheers.filter(c=>!c.auto).length);
+      added+=cd.added;
+      g.cheers=[...(g.autoCheers||[]),...real]; g.cheersSeen=real.length; g.cheersSeenIds=cd.ids;
+      if(g.harshOn&&window.__fetchHarsh){
+        const rh=(await window.__fetchHarsh(g.id)).filter(c=>!S.blocked[c.uid]);
+        const hd=newCardDiff(rh,g.harshSeenIds,g.harshSeen??(g.harshRemote||[]).length);
+        added+=hd.added;
+        g.harshRemote=rh; g.harshSeen=rh.length; g.harshSeenIds=hd.ids;
+      }
+    }catch(e){ console.warn('cheer check failed',e); }
+  }
+  if(added>0) notify('cheers',`応援・辛口コメントが${added}件届きました`);
+  else save();
+  if(route.name==='home') renderHome();
+}
+// フォロー申請・友達・受信箱をサーバーから取り直す
+async function refreshSocial(){
+  if(!window.__followList) return;
+  try{
+    const {incoming,outgoing}=await window.__followList();
+    followReqs=incoming.filter(r=>r.status==='pending'&&!S.blocked[r.from]);
+    const friends={}, stale=new Set(); // stale＝ブロック中なのにサーバーに残っている申請・友達（R2 以前のブロック分も片づける）
+    incoming.forEach(r=>{ if(S.blocked[r.from]){ stale.add(r.from); return; } if(r.status==='accepted') friends[r.from]={n:r.fromName||'ユーザー',a:r.fromAvatar||''}; });
+    outgoing.forEach(r=>{ if(S.blocked[r.to]){ stale.add(r.to); return; } S.follows[r.to]=r.status; if(r.status==='accepted') friends[r.to]={n:r.toName||'ユーザー',a:r.toAvatar||''}; });
+    Object.keys(S.follows).forEach(u=>{ if(S.blocked[u]||!outgoing.some(r=>r.to===u)) delete S.follows[u]; });
+    S.friends=friends;
+    stale.forEach(u=>{ try{ window.__followRemoveWith(u).catch(()=>{}); }catch(e){} });
+  }catch(e){ console.warn('follow list failed',e); }
+  try{
+    const items=await window.__inboxFetch();
+    items.sort((a,b)=>a.at-b.at).forEach(x=>{ if(!S.blocked[x.fromUid]) notify(x.type,x.text,{n:x.fromName,a:x.fromAvatar}); });
+  }catch(e){ console.warn('inbox failed',e); }
+  save(); renderBell();
+}
+async function answerFollow(id,ok){
+  const r=followReqs.find(x=>x.id===id); if(!r) return;
+  try{
+    if(ok){
+      await window.__followAccept(id,S.name,S.avatarS||'');
+      S.friends[r.from]={n:r.fromName||'ユーザー',a:r.fromAvatar||''};
+      sendInbox(r.from,{type:'follow_ok',text:`${S.name}さんがフォロー申請を承認しました。友達になりました`}).catch(()=>{});
+      toastMsg(`${r.fromName||'ユーザー'}さんと友達になりました`);
+    }else{
+      await window.__followRemove(id);
+    }
+    followReqs=followReqs.filter(x=>x.id!==id); save(); renderBell(); openNotifs();
+  }catch(e){ console.error('follow answer failed',e); toastMsg('うまくいきませんでした。時間をおいてお試しください'); }
+}
+// 応援カードのフォローボタン（応援してくれた人だけ。辛口カードには出さない）
+function followBtnHtml(c){
+  const me=window.__uid&&window.__uid();
+  if(!c.uid||c.uid===me||S.blocked[c.uid]) return '';
+  if(S.friends[c.uid]) return '<button type="button" class="minibtn" disabled>友達</button>';
+  if(S.follows[c.uid]==='pending') return '<button type="button" class="minibtn" disabled>申請中</button>';
+  return '<button type="button" class="minibtn pri" data-follow>フォロー</button>';
+}
+async function requestFollow(c,btn){
+  btn.disabled=true;
+  try{
+    await window.__followRequest(c.uid,c.n,S.name,S.avatarS||'');
+    S.follows[c.uid]='pending'; save();
+    btn.textContent='申請中'; btn.classList.remove('pri');
+    toastMsg(`${c.n}さんにフォロー申請を送りました`);
+  }catch(e){ console.error('follow failed',e); btn.disabled=false; toastMsg('フォロー申請を送れませんでした'); }
+}
+
+/* ---------- 1日の送信数・自動コメント・公開プロフィール ---------- */
+const DAILY_MAX=30, SLOTS=3, AUTO_DELAY=5*60e3;
+// RT-007（11/30 本人決定）：運営カードの送り手は運営と分かる名前（ルーター応援隊など）を使わず、一般的な名前からランダム。1日で消す
+const AUTO_NAMES=['ケンジ','ゆうき','さき','はると','まい','たくや','みさき','しょう','あおい','りく','なつみ','だいち'];
+const autoName=()=>AUTO_NAMES[Math.floor(Math.random()*AUTO_NAMES.length)];
+const AUTO_CHEER={get n(){return autoName();},c:'#2D55F0'}, AUTO_HARSH={get n(){return autoName();}};
+const AUTO_TTL=24*60*60e3;
+const HARSH_QUICK=['口だけで終わるなよ','結果で見せてみろ','どうせ三日坊主？','本気なら続けてみな'];
+const harshList=g=>[...(g.harsh||[]),...(g.harshRemote||[])];
+// 応援は前向きな言葉だけ、辛口でも強い暴言は送れない
+const checkMsg=(v,harsh)=>hasBad(v)?'強い暴言や不適切な言葉は送れません':(!harsh&&NG.some(w=>v.includes(w)))?'不適切・ネガティブな言葉は送れません':'';
+function dailyState(){
+  const today=dayKey(now());
+  if(!S.daily||S.daily.day!==today) S.daily={day:today,n:0,keys:{}};
+  return S.daily;
+}
+const dailyLeft=()=>Math.max(0,DAILY_MAX-dailyState().n);
+function useDaily(key){ const d=dailyState(); d.n++; if(key) d.keys[key]=true; }
+const doneToday=key=>!!dailyState().keys[key];
+/* ---------- 今日やった（毎日のひとこと記録） ---------- */
+const LOG_DELAY=60e3; // 記録して1分後にルーター隊から1件届く
+const todayLog=g=>(g.logs||[]).find(l=>l.day===dayKey(now()));
+// 今日か昨日まで続いている連続日数（RT-008 ④：休む日は数えないが、連続も切らない）
+function logStreak(g){
+  const days=new Set((g.logs||[]).map(l=>l.day)), rest=new Set(g.restDays||[]);
+  let t=now(); if(!days.has(dayKey(t))) t-=864e5;
+  let n=0;
+  for(let i=0;i<800;i++){ const k=dayKey(t); if(days.has(k)) n++; else if(!rest.has(k)) break; t-=864e5; }
+  return n;
+}
+/* ---------- RT-008 ④ 休む日（目標ごと・未来の日だけ登録・本人だけが見られる場所に保存）---------- */
+function isRest(g,day){ return (g.restDays||[]).includes(day); }
+function toggleRest(g,day){
+  if(day<=dayKey(now())) return; // 今日・過去は登録も取り消しもできない
+  const s=new Set(g.restDays||[]);
+  s.has(day)?s.delete(day):s.add(day);
+  g.restDays=[...s].sort().slice(-200);
+  save();
+  if(window.__goalRest) window.__goalRest(g.id,g.restDays).catch(e=>console.warn('rest sync failed',e));
+  toastMsg(s.has(day)?`${day.slice(5).replace('-','/')} を休む日にしました`:`${day.slice(5).replace('-','/')} の休む日をやめました`);
+}
+const QUICK_LOG_TEXT='今日も進めた'; // ホームの1タップ記録のひとこと
+function doLog(g,text,opt={}){
+  if(!Array.isArray(g.logs)) g.logs=[];
+  const day=dayKey(now());
+  if(g.logs.some(l=>l.day===day)) return;
+  const entry={day,text,at:now()};
+  g.logs.push(entry); g.logs=g.logs.slice(-60);
+  g.logCheerAt=now()+LOG_DELAY; g.logCheerDay=day;
+  const st=logStreak(g);
+  notify('log',`「${short(g.text)}」今日の記録をつけました（${st}日連続）`);
+  save();
+  if(g.published&&window.__goalLog) window.__goalLog(g.id,{...entry,streak:st,count:g.logs.length}).catch(e=>console.warn('log sync failed',e));
+  setTimeout(applyAutoComments,LOG_DELAY+1000);
+  const msg=st>1?`${st}日連続！応援がとどきます`:'記録しました。応援がとどきます';
+  if(opt.undo) toastMsg(msg,{label:'取り消す',onClick:()=>{undoLog(g);if(route.name==='home')renderHome();else if(route.name==='detail')renderDetail();}});
+  else toastMsg(msg);
+  // 節目（3・7・14・30日）を先に。節目を出した日は通知のお願いは出さない（重ねない）
+  if(!showMilestone(g,st)) setTimeout(maybeAskPush,1500);
+}
+/* ---------- 連続日数の節目（RT-007） ---------- */
+const MILESTONES=[3,7,14,30];
+const MILESTONE_TEXT={3:'3日続いた！ここからが習慣のはじまり',7:'1週間続いた！応援隊も見てるよ',14:'2週間続いた！もう立派な習慣',30:'30日続いた！ひと月やりきった'};
+function showMilestone(g,st){
+  if(!MILESTONES.includes(st)) return false;
+  if(!g.milestones) g.milestones={};
+  if(g.milestones[st]) return false; // 同じ目標・同じ節目は1回だけ
+  g.milestones[st]=dayKey(now()); save();
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px;text-align:center" role="dialog" aria-label="${st}日連続">
+    <div style="font-size:56px;line-height:1.1" aria-hidden="true">🔥</div>
+    <h2 style="margin:8px 0 6px">${st}日連続！</h2>
+    <p class="lead" style="margin:0 0 6px">${MILESTONE_TEXT[st]}</p>
+    <p class="lead" style="margin:0;font-size:13px">「${esc(short(g.text))}」</p>
+    <div class="sheet-actions"><button type="button" class="btn primary block" id="ms-ok">つづける</button></div>
+  </div></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('ms-ok').onclick=close;
+  return true;
+}
+/* ---------- 通知の許可のお願い（RT-007）----------
+   アプリ側から window.__pushPerm（'granted'|'denied'|'undetermined'）が届いたときだけ出す（古いアプリでは出ない）。
+   出したら7日間は出さない（OK でも「あとで」でも）。 */
+const PUSH_ASK_GAP=7*864e5;
+window.__setPushPerm=(p)=>{ window.__pushPerm=p; };
+function maybeAskPush(){
+  const p=window.__pushPerm;
+  if(!p||p==='granted') return;
+  if(S.pushAskAt&&now()-S.pushAskAt<PUSH_ASK_GAP) return;
+  if(layer.innerHTML.trim()) return; // ほかの画面が開いているときは出さない
+  S.pushAskAt=now(); save();
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px" role="dialog" aria-label="通知のお願い">
+    <h2>毎日の応援を受け取る？</h2>
+    <p class="lead" style="margin:0">通知をオンにすると、応援や友達からのひとことが届いたときにお知らせします。${p==='denied'?'<br><small>スマホの「設定」が開きます。「通知」をオンにしてください。</small>':''}</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn block" id="pa-later">あとで</button>
+      <button type="button" class="btn primary block" id="pa-ok">受け取る</button>
+    </div>
+  </div></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('pa-later').onclick=close;
+  document.getElementById('pa-ok').onclick=()=>{ close(); toNative({type:'askPush'}); };
+}
+// 今日の記録を取り消す（間違えて押したとき）。応援が届く前なら、ルーター隊の応援も止まる
+function undoLog(g){
+  const day=dayKey(now());
+  if(!Array.isArray(g.logs)||!g.logs.some(l=>l.day===day)) return;
+  g.logs=g.logs.filter(l=>l.day!==day);
+  if(g.logCheerDay===day&&g.logCheerDone!==day){ delete g.logCheerAt; delete g.logCheerDay; }
+  if(Array.isArray(S.notifs)){ const i=S.notifs.findIndex(n=>n.type==='log'&&dayKey(n.at)===day&&n.text.startsWith(`「${short(g.text)}」`)); if(i>=0) S.notifs.splice(i,1); }
+  save();
+  if(g.published&&window.__goalLogUndo){
+    const prev=g.logs[g.logs.length-1];
+    window.__goalLogUndo(g.id,prev?{day:prev.day,text:prev.text,streak:logStreak(g)}:null,g.logs.length).catch(e=>console.warn('log undo sync failed',e));
+  }
+  renderBell();
+  toastMsg('今日の記録を取り消しました');
+}
+// 目標を作って5分たったら、ルーター隊から応援・辛口を2件ずつ
+function applyAutoComments(){
+  if(!S) return;
+  let cheers=0, harsh=0, gone=0;
+  // RT-007：運営の自動カード（auto）は1日で消す。前の日の分を残さない（ユーザー同士のカードには触らない）
+  const cut=now()-AUTO_TTL, keep=x=>!(x&&x.auto&&Number(x.at)<cut);
+  S.goals.forEach(g=>{
+    const b=(g.autoCheers||[]).length+(g.cheers||[]).length+(g.harsh||[]).length;
+    if(g.autoCheers) g.autoCheers=g.autoCheers.filter(keep);
+    if(g.cheers) g.cheers=g.cheers.filter(keep);
+    if(g.harsh) g.harsh=g.harsh.filter(keep);
+    gone+=b-((g.autoCheers||[]).length+(g.cheers||[]).length+(g.harsh||[]).length);
+  });
+  if(gone) save();
+  S.goals.forEach(g=>{
+    // 「今日やった」の記録に、ルーター隊から1件
+    if(g.logCheerAt&&now()>=g.logCheerAt&&g.logCheerDone!==g.logCheerDay){
+      g.logCheerDone=g.logCheerDay;
+      const l=(g.logs||[]).find(x=>x.day===g.logCheerDay);
+      if(l&&g.cheerOn){
+        const c={n:AUTO_CHEER.n,c:AUTO_CHEER.c,t:fillL(LOG_CHEERS[Math.floor(Math.random()*LOG_CHEERS.length)],l.text),at:g.logCheerAt,auto:true,l:l.text};
+        g.autoCheers=[...(g.autoCheers||[]),c]; g.cheers=[...g.autoCheers,...g.cheers.filter(x=>!x.auto)]; cheers++;
+      }else if(l&&g.harshOn){
+        g.harsh=[...g.harsh,{n:AUTO_HARSH.n,t:fillL(LOG_HARSHES[Math.floor(Math.random()*LOG_HARSHES.length)],l.text),at:g.logCheerAt,auto:true}]; harsh++;
+      }
+    }
+    if(!g.autoAt||g.autoDone||now()<g.autoAt) return;
+    g.autoDone=true;
+    if(g.cheerOn){
+      g.autoCheers=[...[0,1].map(i=>({n:AUTO_CHEER.n,c:AUTO_CHEER.c,t:fill(CHEERS[(i*3+Math.floor(Math.random()*8))%8],g.text),at:g.autoAt+i*1000,auto:true})),...(g.autoCheers||[])];
+      g.cheers=[...g.autoCheers,...g.cheers.filter(c=>!c.auto)]; cheers+=2;
+    }
+    if(g.harshOn){
+      g.harsh=[...g.harsh,...[0,1].map(i=>({n:AUTO_HARSH.n,t:fill(HARSHES[(i*3+Math.floor(Math.random()*8))%8],g.text),at:g.autoAt+i*1000,auto:true}))]; harsh+=2;
+    }
+  });
+  if(cheers||harsh){
+    notify('cheers',[cheers&&`応援が${cheers}件`,harsh&&`辛口が${harsh}件`].filter(Boolean).join('、')+'届きました');
+    if(route.name==='home') renderHome(); else if(route.name==='detail') renderDetail();
+  }
+}
+// 友達に見せる情報（名前・写真・連続日数・送った数・達成数）
+let _pubT=null;
+function publishProfile(){
+  if(!S||!window.__saveProfile) return;
+  clearTimeout(_pubT);
+  _pubT=setTimeout(()=>window.__saveProfile({name:S.name,avatar:S.avatarS||'',streak:S.cheerStreak||0,lastDay:S.cheerLastDay||'',sent:S.sent||0,achieved:S.goals.filter(g=>g.achieved).length}).catch(e=>console.warn('profile failed',e)),1500);
+}
+
+/* ---------- 友達のページ ---------- */
+async function renderFriend(){
+  const uid=route.uid, f=S.friends[uid];
+  if(!f){ go('home'); return; }
+  view.innerHTML=`<button class="back" id="back">← もどる</button><div id="fr"><p class="waiting"><span class="dots"><i></i><i></i><i></i></span>読み込み中…</p></div>`;
+  document.getElementById('back').onclick=()=>{ go('home'); openAccount(); };
+  let prof=null, goals=[];
+  try{ [prof,goals]=await Promise.all([window.__fetchProfile(uid),window.__fetchGoalsOf(uid)]); }
+  catch(e){ console.error('friend load failed',e); }
+  if(!(route.name==='friend'&&route.uid===uid)) return;
+  const p=prof||{};
+  const streak=(p.lastDay===dayKey(now())||p.lastDay===dayKey(now()-864e5))?num(p.streak):0;
+  const active=goals.filter(g=>!g.achieved).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  const achieved=goals.filter(g=>g.achieved);
+  const btn=(g,kind,label)=>{const k=`${g.id}:${kind}`;const done=doneToday(k);return `<button type="button" class="minibtn${done?'':' pri'}" data-act="${kind}" data-gid="${esc(g.id)}" ${done?'disabled':''}>${done?'今日は送信済':label}</button>`};
+  document.getElementById('fr').innerHTML=`
+    <section class="hero" style="display:flex;align-items:center;gap:14px">${avSpan(p.name||f.n,p.avatar||f.a)}<div><h2 style="margin:0">${esc(p.name||f.n)}</h2><small>友達</small></div></section>
+    <div class="pf-stats" style="grid-template-columns:1fr 1fr 1fr;margin-top:14px">
+      <div class="pf-stat"><span>応援の連続</span><b>${streak}<small>日</small></b></div>
+      <div class="pf-stat"><span>送った応援</span><b>${num(p.sent)}<small>回</small></b></div>
+      <div class="pf-stat"><span>達成した目標</span><b>${p.achieved!=null?num(p.achieved):achieved.length}<small>個</small></b></div>
+    </div>
+    <div class="sec-h"><h2>いま目指している目標</h2><small>今日あと${dailyLeft()}件送れます</small></div>
+    <div class="glist">${active.length?active.map(g=>`
+      <div class="gcard" style="cursor:default"><h3>${esc(g.text)}</h3>
+        <span class="gmeta"><span class="pill">${leftText(g.due)}</span>${g.lastLog&&g.lastLog.day===dayKey(now())?`<span class="pill logged">${ICON.check} 今日やった${num(g.lastLog.streak)>1?` · ${num(g.lastLog.streak)}日連続`:''}</span>`:''}</span>
+        ${g.lastLog&&g.lastLog.day===dayKey(now())?`<p class="feedlog" style="margin:8px 0 0">「${esc(g.lastLog.text)}」</p>`:''}
+        <span class="gmeta" style="margin-top:8px">${btn(g,'like','♥ いいね')}${btn(g,'cheer','応援を送る')}${g.harshOn?btn(g,'harsh','辛口を送る'):''}</span>
+      </div>`).join(''):'<div class="empty">いま公開中の目標はありません</div>'}</div>
+    ${achieved.length?`<div class="sec-h"><h2>達成した目標</h2><small>${achieved.length}個</small></div><div class="glist">${achieved.map(g=>`<div class="gcard" style="cursor:default"><h3>${esc(g.text)}</h3><span class="gmeta"><span class="pill done">${ICON.check} 達成</span></span></div>`).join('')}</div>`:''}`;
+  view.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const g=active.find(x=>x.id===b.dataset.gid); if(!g) return;
+    if(dailyLeft()<=0){ toastMsg(`今日の${DAILY_MAX}件をすべて送りました`); return; }
+    const kind=b.dataset.act;
+    if(kind==='like') sendToFriend(g,uid,'like','');
+    else openFriendMsg(g,uid,kind);
+  });
+}
+function openFriendMsg(g,uid,kind){
+  const h=kind==='harsh';
+  layer.innerHTML=`<div class="scrim" id="scrim"><form class="sheet" id="fm" style="max-width:420px">
+    <h2>${h?'辛口を送る':'応援を送る'}</h2><p class="lead" style="margin:0 0 12px">${esc(g.text)}</p>
+    <div class="chips" style="margin-bottom:12px">${(h?HARSH_QUICK:QUICK).map(q=>`<button type="button" class="chip" aria-pressed="false">${q}</button>`).join('')}</div>
+    <label class="field"><input id="fm-text" maxlength="60" placeholder="${h?'ひとこと辛口を書く（暴言はNG）':'ひとこと応援を書く'}" autocomplete="off"></label>
+    <p class="err" id="fm-err" role="status"></p>
+    <div class="sheet-actions"><button type="button" class="btn" id="fm-no">やめる</button><button class="btn primary">送る</button></div>
+  </form></div>`;
+  const close=()=>layer.innerHTML='';
+  const inp=document.getElementById('fm-text');
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('fm-no').onclick=close;
+  layer.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{inp.value=c.textContent;});
+  document.getElementById('fm').onsubmit=async e=>{
+    e.preventDefault();
+    const v=inp.value.trim(); if(!v) return;
+    const msg=checkMsg(v,h); if(msg){ document.getElementById('fm-err').textContent=msg; return; }
+    if(isOffline()){ document.getElementById('fm-err').textContent=OFFLINE_MSG; return; } // RT-015 O2：書いた文は残す
+    close(); sendToFriend(g,uid,kind,v);
+  };
+}
+// RT-015 O2：電波なしで送ると、メモリだけの Firestore では await が終わらず「送れた／送れない」が出ないまま消える
+const OFFLINE_MSG='電波がありません。つながってから送ってください';
+function isOffline(){ try{ return typeof navigator!=='undefined' && navigator.onLine===false; }catch(e){ return false; } }
+async function sendToFriend(g,uid,kind,text){
+  if(isOffline()){ toastMsg(OFFLINE_MSG); return; }
+  try{
+    if(kind==='like') await window.__sendLike(g.id,S.name);
+    else if(kind==='harsh') await window.__sendHarsh(g.id,text,S.name,S.avatarS,true);
+    else await window.__sendCheer(g.id,text,S.name,S.avatarS,true);
+  }catch(e){ console.error('friend send failed',e); toastMsg('送れませんでした。時間をおいてお試しください'); return; }
+  useDaily(`${g.id}:${kind}`);
+  if(kind==='cheer') S.sent++;
+  if(kind!=='like') countCheerDay();
+  save(); publishProfile();
+  const label={like:'いいね',cheer:'応援',harsh:'辛口コメント'}[kind];
+  sendInbox(uid,{type:kind==='like'?'like':'cheers',text:`${S.name}さんが「${short(g.text)}」に${label}を${kind==='like'?'しました':'送りました'}`}).catch(()=>{});
+  toastMsg(`${label}を送りました`);
+  if(route.name==='friend') renderFriend();
+}
+
+/* ---------- 目標の達成・削除 ---------- */
+function confirmSheet({title,body,ok,no,danger,onOk}){
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:420px">
+    <h2>${title}</h2><p class="lead" style="margin:0 0 18px">${body}</p>
+    <div class="sheet-actions"><button class="btn" id="cf-no">${no||'やめる'}</button><button class="btn primary${danger?' danger':''}" id="cf-ok">${ok}</button></div>
+  </div></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('cf-no').onclick=close;
+  document.getElementById('cf-ok').onclick=()=>{close();onOk();};
+}
+function openAchieve(g){
+  confirmSheet({title:'目標を達成しましたか？',body:`「${esc(g.text)}」を達成済みにします。友達にも達成が知らされます。`,ok:'達成した！',onOk:async()=>{
+    g.achieved=now(); notify('achieved',`「${short(g.text)}」を達成しました。おめでとうございます！`); save(); publishProfile();
+    if(g.published) window.__goalAchieved(g.id).catch(e=>console.warn('achieve sync failed',e));
+    Object.keys(S.friends||{}).filter(u=>!S.blocked[u]).forEach(u=>sendInbox(u,{type:'achieved',text:`${S.name}さんが目標「${short(g.text)}」を達成しました！`}).catch(()=>{}));
+    renderDetail(); toastMsg('目標達成、おめでとうございます！');
+    maybeInvitePrompt();
+  }});
+}
+// 目標の「⋯」メニュー。削除はここからだけ（確認つき）
+function openGoalMenu(g){
+  layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:420px">
+    <h2>目標のメニュー</h2>
+    <p class="lead" style="margin:0 0 18px">${esc(g.text)}</p>
+    <div class="sheet-actions"><button class="btn" id="gm-close">閉じる</button><button class="btn danger" id="gm-del">目標を削除</button></div>
+  </div></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  document.getElementById('gm-close').onclick=close;
+  document.getElementById('gm-del').onclick=()=>confirmSheet({title:'本当に削除しますか？',body:'この目標と、届いた応援・辛口コメントがすべて消えます。元に戻せません。',ok:'削除する',danger:true,onOk:async()=>{
+    S.goals=S.goals.filter(x=>x.id!==g.id); save();
+    if(g.published) window.__goalDelete(g.id).catch(e=>console.warn('goal delete failed',e));
+    if(g.restDays&&g.restDays.length&&window.__goalRestDelete) window.__goalRestDelete(g.id).catch(e=>console.warn('rest delete failed',e));
+    go('home'); toastMsg('目標を削除しました');
+  }});
+}
+async function bootWithUser(uid,email){
+  acctEmail=email||''; cacheKey=KEY+':'+uid;
+  let loaded=null;
+  try{ loaded=await window.__loadState(); }catch(e){ console.error('load failed',e); }
+  if(loaded&&Array.isArray(loaded.goals)){ S=loaded; }
+  else{
+    try{ const l=JSON.parse(localStorage.getItem(cacheKey)); if(l&&Array.isArray(l.goals)) S=l; }catch(e){}
+    if(!S||!Array.isArray(S.goals)){ S=seed(); }
+    save(); // 初期データをサーバーにも保存
+  }
+  if(!S.name) S.name='ユーザー'+Math.floor(1000+Math.random()*9000);
+  if(!S.given||typeof S.given!=='object') S.given={}; // 応援済みの目標ID
+  if(!S.blocked||typeof S.blocked!=='object') S.blocked={}; // ブロックしたユーザー {uid:name}
+  S.goals.forEach(g=>g.pending=0);
+  if(S.avatar&&!S.avatarS){ S.avatarS=await smallAvatar(S.avatar); save(); syncAvatar(); } // 1.0.2で設定した写真をみんなにも見せる
+  if(!Array.isArray(S.notifs)) S.notifs=[];
+  if(!S.friends||typeof S.friends!=='object') S.friends={}; // 相互フォロー {uid:{n,a}}
+  if(!S.follows||typeof S.follows!=='object') S.follows={}; // 自分が送った申請 {uid:'pending'|'accepted'}
+  if(!S.givenH||typeof S.givenH!=='object') S.givenH={}; // みんなを応援で辛口を送った目標ID
+  if(!S.givenLog||typeof S.givenLog!=='object') S.givenLog={}; // 「今日やった」への応援を送った日 {goalId:日付}
+  applyAutoComments(); publishProfile();
+  if(authEvent==='signup') notify('welcome','アカウント登録が完了しました。rooterへようこそ！');
+  else if(authEvent==='login') notify('login','ログインしました');
+  authEvent='';
+  checkDeadlines();
+  layer.innerHTML='';
+  document.querySelector('.app').hidden=false;
+  document.querySelector('.nav').hidden=false;
+  const ab=document.getElementById('acctBtn'); if(ab){ ab.hidden=false; ab.onclick=()=>openAccount(); }
+  const bb=document.getElementById('bellBtn'); if(bb){ bb.hidden=false; bb.onclick=()=>openNotifs(); }
+  // RT-015：昔から予約語の名前の人は、サーバーのルールで応援・いいねが拒否される → 名前を変えてもらう
+  if(reservedName(S.name)) toastMsg('今の名前は使えなくなりました。名前を変えてください',{label:'変える',onClick:()=>openAccount()});
+  route={name:'home'};
+  render();
+  refreshSocial(); checkNewCheers();
+  _logStateKey=''; postLogState(); toNative({type:'loggedIn'});
+  clearInterval(socialTimer); socialTimer=setInterval(()=>{ if(S){ refreshSocial(); applyAutoComments(); } },60000);
+}
+window.__app={
+  onLogin:(uid,email)=>bootWithUser(uid,email),
+  onShowAuth:()=>{ S=null; clearInterval(socialTimer); const bb=document.getElementById('bellBtn'); if(bb) bb.hidden=true; showAuth('login'); }
+};
+// Firebase の認証状態が判明するまでは読み込み中を表示
+layer.innerHTML=`<div class="auth"><div class="auth-box" style="align-items:center"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><p class="sub">読み込み中…</p></div></div>`;
+</script>
+
+<script>
+// rooter Web テスト版の「にせサーバー」。本番 Firebase には一切つながない。
+// データはこのブラウザの localStorage（キー rooter-webtest-db）だけに入る。
+// 同じブラウザで別アカウントを作れば、友達・応援などの相手役を試せる。
+(() => {
+  // 埋め込み先（claude.ai の Artifact など）で確認ダイアログが止められていると、すぐ false が返り
+  // 「友達から外す」「アカウント削除」が試せない。すぐ返ってきた false だけ「OK」とみなす（人がキャンセルを押す時間はもっとかかる）
+  const nativeConfirm = window.confirm ? window.confirm.bind(window) : null;
+  window.confirm = (m) => {
+    const t = performance.now();
+    let r = false; try { r = nativeConfirm ? nativeConfirm(m) : false; } catch (e) {}
+    if (!r && performance.now() - t < 30) { console.info("[webtest] confirm blocked, treated as OK:", m); return true; }
+    return r;
+  };
+  const KEY = "rooter-webtest-db";
+  const SESSION = "rooter-webtest-session";
+  const now = () => Date.now();
+  const rid = () => Math.random().toString(36).slice(2, 12);
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const seed = () => {
+    const t = now();
+    const users = [["demo-a", "たろう", "毎朝5分ストレッチする"], ["demo-b", "はなこ", "英単語を1日10個覚える"], ["demo-c", "けんじ", "週3回ジョギングする"]];
+    const db = { accounts: {}, users: {}, goalSettings: {}, goals: {}, profiles: {}, follows: {}, inbox: {}, reports: [] };
+    users.forEach(([uid, n, text], i) => {
+      db.profiles[uid] = { name: n, updatedAt: t };
+      db.goals[uid + "-g1"] = { ownerUid: uid, ownerName: n, text, due: "", cheerOn: true, harshOn: i === 2, cheerTaken: 0, harshTaken: 0, createdAt: t - (i + 1) * 3600e3, cheers: {}, harsh: {}, likes: {} };
+    });
+    return db;
+  };
+  const load = () => { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} const d = seed(); save(d); return d; };
+  const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { console.warn("webtest save failed", e); } };
+  const tx = (f) => { const d = load(); const r = f(d); save(d); return r; };
+  const wait = (v) => new Promise((res) => setTimeout(() => res(v), 120));
+  const fail = (code, msg) => { const e = new Error(msg || code); e.code = code; return Promise.reject(e); };
+
+  let currentUser = null;
+  const me = () => { if (!currentUser) throw Object.assign(new Error("not signed in"), { code: "permission-denied" }); return currentUser.uid; };
+  const setUser = (u) => {
+    currentUser = u;
+    try { u ? localStorage.setItem(SESSION, JSON.stringify(u)) : localStorage.removeItem(SESSION); } catch (e) {}
+    setTimeout(() => { if (u) window.__app && window.__app.onLogin(u.uid, u.email); else window.__app && window.__app.onShowAuth(); }, 0);
+    return { user: u };
+  };
+  const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e || "");
+
+  window.__auth = {
+    login: (email, pw) => {
+      const a = load().accounts[(email || "").toLowerCase()];
+      if (!emailOk(email)) return fail("auth/invalid-email");
+      if (!a || a.pw !== pw) return fail("auth/invalid-credential");
+      return wait(setUser({ uid: a.uid, email: a.email }));
+    },
+    signup: (email, pw) => {
+      if (!emailOk(email)) return fail("auth/invalid-email");
+      if (!pw || pw.length < 6) return fail("auth/weak-password");
+      const k = email.toLowerCase();
+      const r = tx((d) => { if (d.accounts[k]) return null; const uid = "u-" + rid(); d.accounts[k] = { uid, email, pw }; return { uid, email }; });
+      if (!r) return fail("auth/email-already-in-use");
+      return wait(setUser(r));
+    },
+    logout: () => wait(setUser(null)),
+  };
+  window.__loadState = async () => { if (!currentUser) return null; const u = load().users[currentUser.uid]; return wait(u && u.state ? u.state : null); };
+  window.__saveState = (S) => { if (!currentUser) return; tx((d) => { d.users[currentUser.uid] = { ...(d.users[currentUser.uid] || {}), state: JSON.parse(JSON.stringify(S)), email: currentUser.email, updatedAt: now() }; }); };
+
+  const pub = (id, g) => { const { cheers, harsh, likes, ...rest } = g; return { id, ...rest }; };
+  const goalOrThrow = (d, id) => { const g = d.goals[id]; if (!g) throw Object.assign(new Error("not-found"), { code: "not-found" }); return g; };
+
+  window.__publishGoal = (g) => wait(tx((d) => { d.goals[g.id] = { ownerUid: me(), ownerName: g.name || "名無し", text: g.text, due: g.due || "", cheerOn: g.cheerOn !== false, harshOn: !!g.harshOn, cheerTaken: 0, harshTaken: 0, createdAt: now(), ownerAvatar: g.avatar || "", cheers: {}, harsh: {}, likes: {} }; }));
+  window.__syncAvatar = (pic, goalIds, cheeredGoalIds) => { if (!currentUser) return; tx((d) => { goalIds.forEach((id) => { if (d.goals[id]) d.goals[id].ownerAvatar = pic; }); cheeredGoalIds.forEach((id) => { const c = d.goals[id] && d.goals[id].cheers[currentUser.uid]; if (c) c.authorAvatar = pic; }); }); };
+  window.__fetchFeed = async () => wait(Object.entries(load().goals).sort((a, b) => b[1].createdAt - a[1].createdAt).slice(0, 80).map(([id, g]) => pub(id, g)));
+  const msgId = (daily) => (daily ? me() + "_" + today() : me());
+  const sendMsg = (sub, goalId, text, name, avatar, daily, onLog) => wait(tx((d) => { const g = goalOrThrow(d, goalId); g[sub][msgId(daily)] = { authorUid: me(), authorName: name || "名無し", text, ...(onLog ? { onLog: String(onLog).slice(0, 40) } : {}), authorAvatar: avatar || "", createdAt: now() }; }));
+  window.__sendCheer = (goalId, text, name, avatar, daily, onLog) => sendMsg("cheers", goalId, text, name, avatar, daily, onLog);
+  window.__sendHarsh = (goalId, text, name, avatar, daily) => sendMsg("harsh", goalId, text, name, avatar, daily);
+  window.__goalLog = (goalId, l) => wait(tx((d) => { const g = goalOrThrow(d, goalId); g.lastLog = { day: l.day, text: l.text, streak: l.streak || 1 }; g.logCount = l.count || 1; }));
+  window.__goalLogUndo = (goalId, prev, count) => wait(tx((d) => { const g = goalOrThrow(d, goalId); if (prev) g.lastLog = prev; else delete g.lastLog; g.logCount = count; }));
+  window.__goalRest = (goalId, restDays) => currentUser ? wait(tx((d) => { d.goalSettings[currentUser.uid + "/" + goalId] = { restDays, updatedAt: now() }; })) : Promise.resolve();
+  window.__goalRestDelete = (goalId) => currentUser ? wait(tx((d) => { delete d.goalSettings[currentUser.uid + "/" + goalId]; })) : Promise.resolve();
+  const fetchMsgs = async (sub, goalId) => { const g = load().goals[goalId]; const m = g ? Object.values(g[sub]) : []; return wait(m.sort((a, b) => a.createdAt - b.createdAt).map((x) => ({ n: x.authorName || "名無し", t: x.text || "", at: x.createdAt, uid: x.authorUid || "", a: x.authorAvatar || "", l: x.onLog || "" }))); };
+  window.__fetchCheers = (goalId) => fetchMsgs("cheers", goalId);
+  window.__fetchHarsh = (goalId) => fetchMsgs("harsh", goalId);
+  window.__bumpTaken = (goalId, field) => wait(tx((d) => { const g = goalOrThrow(d, goalId); g[field] = (g[field] || 0) + 1; }));
+  window.__sendLike = (goalId, name) => wait(tx((d) => { goalOrThrow(d, goalId).likes[me() + "_" + today()] = { fromUid: me(), fromName: name || "ユーザー", createdAt: now() }; }));
+  window.__saveProfile = (p) => wait(tx((d) => { d.profiles[me()] = { ...p, updatedAt: now() }; }));
+  window.__fetchProfile = async (uid) => wait(load().profiles[uid] || null);
+  window.__fetchGoalsOf = async (uid) => wait(Object.entries(load().goals).filter(([, g]) => g.ownerUid === uid).map(([id, g]) => pub(id, g)));
+  window.__uid = () => (currentUser ? currentUser.uid : null);
+  window.__goalAchieved = (goalId) => wait(tx((d) => { goalOrThrow(d, goalId).achieved = true; }));
+  window.__goalDelete = (goalId) => wait(tx((d) => { delete d.goals[goalId]; }));
+  window.__followRequest = (toUid, toName, myName, myAvatar) => wait(tx((d) => { d.follows[me() + "_" + toUid] = { from: me(), to: toUid, fromName: myName || "ユーザー", fromAvatar: myAvatar || "", toName: toName || "ユーザー", toAvatar: "", status: "pending", createdAt: now() }; }));
+  window.__followAccept = (fid, myName, myAvatar) => wait(tx((d) => { const f = d.follows[fid]; if (!f) throw Object.assign(new Error("not-found"), { code: "not-found" }); Object.assign(f, { status: "accepted", toName: myName || "ユーザー", toAvatar: myAvatar || "", acceptedAt: now() }); }));
+  window.__followRemove = (fid) => wait(tx((d) => { delete d.follows[fid]; }));
+  window.__followRemoveWith = async (uid) => wait(tx((d) => { delete d.follows[me() + "_" + uid]; delete d.follows[uid + "_" + me()]; }));
+  window.__followList = async () => { const m = me(); const f = Object.entries(load().follows).map(([id, x]) => ({ id, ...x })); return wait({ incoming: f.filter((x) => x.to === m), outgoing: f.filter((x) => x.from === m) }); };
+  window.__setPushToken = () => {};
+  window.__clearPushToken = () => Promise.resolve();
+  window.__inboxSend = (toUid, n) => wait(tx((d) => { (d.inbox[toUid] = d.inbox[toUid] || []).push({ fromUid: me(), fromName: n.fromName || "ユーザー", fromAvatar: n.fromAvatar || "", type: n.type, text: n.text, at: now() }); }));
+  window.__inboxFetch = async () => wait(tx((d) => { const items = d.inbox[me()] || []; d.inbox[me()] = []; return items; }));
+  window.__report = (data) => wait(tx((d) => { d.reports.push({ reporterUid: me(), ...data, at: now() }); }));
+  window.__deleteAccount = async (password) => {
+    const u = currentUser; if (!u) throw new Error("not signed in");
+    const k = (u.email || "").toLowerCase();
+    if (load().accounts[k].pw !== password) return fail("auth/invalid-credential");
+    tx((d) => {
+      Object.keys(d.goals).forEach((id) => { const g = d.goals[id]; if (g.ownerUid === u.uid) delete d.goals[id]; else ["cheers", "harsh", "likes"].forEach((s) => Object.keys(g[s]).forEach((m) => { if (m.split("_")[0] === u.uid) delete g[s][m]; })); });
+      Object.keys(d.follows).forEach((id) => { const f = d.follows[id]; if (f.from === u.uid || f.to === u.uid) delete d.follows[id]; });
+      Object.keys(d.goalSettings).forEach((id) => { if (id.startsWith(u.uid + "/")) delete d.goalSettings[id]; });
+      delete d.inbox[u.uid]; delete d.profiles[u.uid]; delete d.users[u.uid]; delete d.accounts[k];
+    });
+    setUser(null);
+    return { failed: 0 };
+  };
+  // テスト用：にせデータを最初に戻す（ブラウザのコンソールで __webtestReset()）
+  window.__webtestReset = () => { localStorage.removeItem(KEY); localStorage.removeItem(SESSION); location.reload(); };
+
+  let s = null; try { s = JSON.parse(localStorage.getItem(SESSION) || "null"); } catch (e) {}
+  if (s && load().accounts[(s.email || "").toLowerCase()]) setUser(s); else setUser(null);
+})();
+
+</script>
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b45309;color:#fff;font:12px/1.6 sans-serif;text-align:center;padding:2px 4px;pointer-events:none">テスト版（Web）：本番とはつながっていません。データはこのブラウザの中だけ</div></body></html>
