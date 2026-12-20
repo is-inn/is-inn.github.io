@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>rooter</title>
+<title>つながる目標</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +80,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .link{background:none;border:0;color:var(--blue);font-weight:700;padding:6px 0}
 
 /* bottom nav */
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} /* RT-022：スクロールやタップで出てきたボタンが、下のタブバーの下に入らないように */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:2px solid var(--edge);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .nav-in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted);padding:4px;position:relative}
@@ -161,6 +162,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .lock .count{font-family:var(--f-display);font-size:42px;color:var(--h-red);line-height:1}
 .agree{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--h-text);border-radius:8px;padding:4px 6px}
 .agree input{width:20px;height:20px;accent-color:var(--h-red)}
+.agree.plain{color:var(--ink)} /* RT-019：明るい画面の上で使う欄（辛口の黒い画面用の白文字だと読めない） */
 .hold{position:relative;overflow:hidden;width:100%;max-width:300px;border:2px solid var(--h-red);background:transparent;color:var(--h-text);border-radius:14px;padding:14px;font-weight:700;--p:0}
 .hold::before{content:"";position:absolute;inset:0;background:var(--h-red);transform:scaleX(var(--p));transform-origin:left;z-index:0}
 .hold span{position:relative;z-index:1}
@@ -244,7 +246,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 
 /* notifications / follow */
 .bell{position:relative;overflow:visible}
-.bell .badge{position:absolute;top:-6px;right:-6px}
+.bell .badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:var(--err);color:#fff;font-size:11px;font-weight:700;line-height:1;text-align:center;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
 .nlist{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;max-height:52vh;overflow:auto}
 .nrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
 .nrow.unread{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
@@ -323,6 +325,15 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .acct:active{transform:translateY(2px);box-shadow:0 0 0 var(--shadow)}
 .cardmenu{position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.10);color:inherit;font-weight:700;font-size:18px;line-height:1;display:grid;place-items:center;z-index:5;padding:0}
 .dcard.harsh .cardmenu{background:rgba(255,255,255,.14)}
+/* RT-018 アプリが用意したカードの印（左下の ◯）。押せる広さは 44px、見える丸は 17px */
+.maru{position:absolute;left:3px;bottom:3px;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:inherit;z-index:5}
+.maru::before{content:"";width:17px;height:17px;box-sizing:border-box;border:3px solid currentColor;border-radius:50%;opacity:.72}
+.maru-tip{position:absolute;left:12px;bottom:48px;max-width:calc(100% - 24px);background:#1C1C1F;color:#fff;font-family:var(--f-body);font-size:13px;font-weight:700;line-height:1.4;padding:10px 13px;border-radius:10px;z-index:6}
+.dcard.harsh .maru-tip{background:#F5ECEF;color:#140F17}
+.dcard.prepared{padding-bottom:50px}
+.maru-note{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;color:var(--muted);font-size:12px}
+.maru-note i{width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;flex:none}
+.feed-note{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted)}
 .blocklist{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
 .blockrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
 .blockrow button{border:0;background:none;color:var(--blue);font-weight:700}
@@ -340,11 +351,221 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .auth-switch{text-align:center;font-size:13px;color:var(--muted)}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== RT-020 天気アプリ風ホーム（Glassmorphism・完成イメージ準拠） ===== */
+body.home-wx{
+  background:
+    radial-gradient(130% 55% at 50% 33%, rgba(255,186,122,.42) 0%, rgba(255,166,130,0) 56%),
+    radial-gradient(120% 65% at 50% 118%, rgba(120,170,220,.28) 0%, rgba(120,170,220,0) 60%),
+    linear-gradient(180deg,#223150 0%,#2b3d60 30%,#36517c 46%,#2a3c5c 72%,#1f2d49 100%);
+  background-attachment:fixed;color:#fff}
+body.home-wx .top .logo h1{color:#fff;text-shadow:0 2px 10px rgba(8,20,45,.4)}
+body.home-wx .acct,body.home-wx .bell{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.home-wx .stat,body.home-wx .stat b{color:#fff}
+/* ホームの白文字を、ホームから開くシート（目標を作る・プロフィール等）に引き継がない（明るい表示で白地に白字になるため） */
+body.home-wx .scrim{color:var(--ink);text-shadow:none}
+body.home-wx .scrim .stat{color:var(--muted)}
+body.home-wx .scrim .stat b{color:var(--ink)}
+/* 下ナビをガラス化（既存の3タブ構造は維持） */
+body.home-wx .nav{background:rgba(20,34,62,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.16)}
+body.home-wx .nav .tab{color:rgba(255,255,255,.72);border-radius:14px;padding:6px 4px}
+body.home-wx .nav .tab[aria-current="page"]{color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+body.home-wx .fab{background:rgba(255,255,255,.92);color:#1C64D8;border:1px solid rgba(255,255,255,.6);box-shadow:0 6px 18px rgba(8,20,45,.4)}
+.wx{color:#fff;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 8px rgba(8,20,45,.22)}
+.wx .glass{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:22px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 32px rgba(8,20,45,.22)}
+.wx-menu{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wx-menu svg{width:20px;height:20px}
+/* ② メイン目標（中央・左右切替） */
+.wx-hero{position:relative;text-align:center;padding:10px 2px 6px;margin-bottom:16px}
+.wx-heromenu{position:absolute;top:0;right:2px}
+.wx-herolbl{font-size:14px;font-weight:700;opacity:.9;margin-bottom:4px}
+.wx-titlerow{position:relative;padding:0 46px;min-height:52px;display:flex;align-items:center;justify-content:center}
+.wx-goal{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.24;letter-spacing:.01em;margin:0 0 10px;text-shadow:0 2px 16px rgba(8,20,45,.35);word-break:break-word}
+.wx-titlerow .wx-goal{margin:0}
+.wx-date{font-size:14px;font-weight:700;opacity:.92;margin-top:10px}
+.wx-arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wx-arrow.l{left:0}.wx-arrow.r{right:0}
+.wx-dots{display:flex;justify-content:center;gap:7px;margin:12px 0 0}
+.wx-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.wx-dots i.on{background:#fff}
+.wx-dots.sm{margin:10px 0 0}
+/* ③ 進捗カード（横長・左右） */
+.wx-prog2{display:flex;align-items:center;gap:8px;padding:16px 18px;margin:0 2px 16px}
+.wx-prog2 .pp{flex:1;min-width:0}
+.wx-prog2 .pp.pr{flex:0 0 auto;padding-left:4px}
+.wx-prog2 .pl{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;white-space:nowrap}
+.wx-prog2 .pl svg{width:17px;height:17px;flex:none}
+.wx-prog2 .pl b{font-family:var(--f-display);font-weight:400;font-size:26px;margin-left:2px}
+.wx-prog2 .pl b small{font-size:14px;font-family:var(--f-body);margin-left:2px;opacity:.85}
+.wx-prog2 .gauge{margin-top:10px;height:12px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.wx-prog2 .gauge i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5BE28A,#37C96E)}
+.wx-prog2 .pdiv{width:1px;align-self:stretch;background:rgba(255,255,255,.25);margin:2px 4px}
+/* ④ カード切替ボタン（3つ・発光） */
+.wx-cards{display:flex;gap:7px;margin:0 2px 14px}
+.wx-cards .cbtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:11px 4px;font-weight:700;font-size:12.5px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wx-cards .cbtn span{overflow:hidden;text-overflow:ellipsis}
+.wx-cards .cbtn svg{width:15px;height:15px;flex:none}
+.wx-cards .cbtn.on{background:rgba(120,190,255,.5);border-color:rgba(190,225,255,.7);color:#fff;box-shadow:0 0 18px rgba(120,190,255,.45)}
+.wx-cards .cbtn.on.h{background:rgba(255,90,110,.42);border-color:rgba(255,150,165,.7);box-shadow:0 0 18px rgba(255,90,110,.4)}
+/* ⑤ メッセージカード */
+.wx-mwrap{position:relative;padding:0 42px;margin:0 2px}
+.wx-mcard{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px 20px;background:linear-gradient(160deg,rgba(130,160,210,.34),rgba(255,195,150,.2))}
+.wx-mcard .mt{font-size:22px;line-height:1.5;font-weight:700;margin:0}
+.wx-mcard.harshc{background:linear-gradient(160deg,rgba(60,24,46,.6),rgba(120,40,60,.4));border-color:rgba(255,110,130,.4)}
+.wx-mcard.harshc .mt{color:#FFE0E6}
+.wx-marrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.14);color:#fff;font-size:19px;display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:2}
+.wx-marrow.l{left:0}.wx-marrow.r{right:0}
+.wx-marrow:disabled{opacity:.3}
+.wx-mfoot{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 18px}
+.wx-ctr{font-size:13px;font-weight:700;opacity:.9;font-variant-numeric:tabular-nums}
+.wx-cta{flex-direction:column;gap:12px}
+.wx-cta .mt{font-size:18px}
+.wx-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:11px 20px;font-weight:700;background:rgba(255,255,255,.92);color:#1C64D8}
+.wx-btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.wx-lock{flex-direction:column;gap:8px}
+.wx-lock .lk{font-size:16px;font-weight:700}
+.wx-lock .lp{font-size:13px;opacity:.88;margin:0}
+/* ⑥ カレンダー導線 */
+.wx-calc{display:flex;align-items:center;gap:12px;width:calc(100% - 4px);margin:0 2px 14px;padding:16px 18px;color:#fff;text-align:left}
+.wx-calc svg{width:22px;height:22px;flex:none}
+.wx-calc span{font-size:16px;font-weight:700}
+.wx-calc .ar{margin-left:auto;opacity:.8}
+.wx-calc .ar svg{width:18px;height:18px}
+/* ⑦ 活動の記録 */
+.wx-rec{margin:0 2px 8px;padding:6px 4px 4px;overflow:hidden}
+.wx-rec .rh{display:flex;align-items:center;gap:8px;padding:12px 14px 10px}
+.wx-rec .rh svg{width:19px;height:19px}
+.wx-rec .rh b{font-size:16px;font-weight:700}
+.wx-rec .rall{margin-left:auto;background:none;border:0;color:#fff;opacity:.85;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:3px}
+.wx-rec .rall svg{width:14px;height:14px}
+.wx-rec .rr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.12)}
+.wx-rec .rd{flex:none;width:46px;text-align:center;line-height:1.15}
+.wx-rec .rd b{font-size:15px;font-weight:700;display:block;font-variant-numeric:tabular-nums}
+.wx-rec .rd span{font-size:11px;opacity:.75}
+.wx-rec .ri{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ic,rgba(255,255,255,.18));border:1px solid rgba(255,255,255,.22)}
+.wx-rec .ri svg{width:20px;height:20px}
+.wx-rec .ri b{font-family:var(--f-display);font-size:16px}
+.wx-rec .rc{flex:1;min-width:0}
+.wx-rec .rc b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-rec .rc span{font-size:12px;opacity:.8;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-rec .rt{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+.wx-rec .rt svg{width:14px;height:14px;opacity:.9}
+.wx-rec .rempty{padding:20px 14px;text-align:center;opacity:.85;font-size:14px;border-top:1px solid rgba(255,255,255,.12)}
+.wx-note{font-size:12px;opacity:.7;line-height:1.6;margin:16px 2px 2px}
+/* ===== RT-021 画面の見た目をホームに統一（A・B共通）。ホーム自体の指定は変えない ===== */
+body.uni #view,.uni-sheet,.scrim .sheet{
+  --bg:rgba(255,255,255,.1);--surface:rgba(255,255,255,.13);--ink:#fff;--muted:rgba(255,255,255,.84);--line:rgba(255,255,255,.26);
+  --edge:rgba(255,255,255,.26);--shadow:transparent;--blue:#B5D7FF;--err:#FFC2CB;--sun:rgba(120,190,255,.5);--sun-ink:#fff;--sun-2:#4c6188;
+  color:#fff;color-scheme:dark}
+.sheet.uni-sheet,.scrim .sheet{background:linear-gradient(180deg,#2b3d60 0%,#34507c 52%,#22314f 100%);border:1px solid rgba(255,255,255,.26);border-bottom:0}
+body.uni #view :is(.hero,.logbox){background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:22px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 32px rgba(8,20,45,.22)}
+:is(body.uni #view,.uni-sheet,.scrim .sheet) :is(.btn,.chip,.gmenu,.field textarea,.field input,.send-row input,.plan,.tpl){border-width:1px}
+:is(body.uni #view,.uni-sheet,.scrim .sheet) .btn.primary{background:rgba(255,255,255,.92);color:#1C64D8;border-color:rgba(255,255,255,.6)}
+:is(body.uni #view,.uni-sheet,.scrim .sheet) :is(input,textarea)::placeholder{color:rgba(255,255,255,.72)}
+body.uni #view .gmenu{border-radius:50%}
+body.uni #view .chip[aria-pressed="true"]{background:rgba(120,190,255,.5);border-color:rgba(190,225,255,.7)}
+body.uni #view .dcard{border:1px solid rgba(255,255,255,.26);border-radius:22px;box-shadow:0 10px 32px rgba(8,20,45,.22);color:#fff;background:linear-gradient(160deg,#52698f,#686a80)}
+body.uni #view .dcard:not(.top){opacity:.45}
+body.uni #view .dcard:not(.top)>*{visibility:hidden}
+body.uni #view .av{border:1px solid rgba(255,255,255,.4)}
+body.uni #view .cardmenu{background:rgba(255,255,255,.16)}
+body.uni #view .corner{color:#fff!important}
+body.uni #view .dcard.harsh{background:linear-gradient(160deg,#3f2340,#69304a);border-color:rgba(255,110,130,.4);color:#FFE0E6}
+body.uni #view .harsh-zone{background:linear-gradient(160deg,rgba(60,24,46,.6),rgba(120,40,60,.4));border:1px solid rgba(255,110,130,.4)}
+body.uni #view .seg{background:rgba(255,255,255,.1)}
+body.uni #view .stamp{background:#22314f;color:#8FF0B4;border-color:#8FF0B4}
+body.uni #view :is(.pill.done,.pill.logged){background:rgba(56,200,145,.2);color:#8FF0B4;border-color:rgba(143,240,180,.55)} /* RT-021：緑ピル＋白文字が暗い表示で薄い(2.1)→紺の上で読める明るい緑に（.stampと同方式・uni内のみ） */
+body.uni #view .cal-d.on{background:rgba(120,190,255,.55);border-color:rgba(190,225,255,.8)}
+body.uni #view .cal-d.off{color:rgba(255,255,255,.5)}
+body.uni #view .cal-d.today{outline:2px solid #fff}
+body.uni #view .arrows .btn{border-radius:50%;width:42px;height:42px;padding:0}
+.uni-sheet .plan.c{--pbg:#5f8fc9;background:rgba(120,190,255,.42);color:#fff}
+.uni-sheet .plan.h{--pbg:#69304a;background:linear-gradient(160deg,rgba(60,24,46,.75),rgba(120,40,60,.6));border-color:rgba(255,110,130,.5);color:#FFE0E6}
+.uni-sheet .plan:not(:has(input:checked)){filter:none;opacity:.8}
+.uni-sheet .agree.plain{color:#fff}
+:is(body.uni #view,.scrim .sheet) .minibtn.pri,.scrim .sheet .nrow .acts button.pri{background:rgba(255,255,255,.92);color:#1C64D8;border-color:transparent}
+/* ===== RT-021 B：使い方の整理（応援は1画面に1人・カード入力は1画面に1つ・カレンダー専用・届いた応援だけ） ===== */
+.u-cta{display:flex;width:calc(100% - 4px);margin:14px 2px 0;min-height:54px;border-radius:18px;font-size:17px}
+.u-cta:disabled{opacity:.5}
+.u-pub,.u-rec{margin:0 2px 14px}
+.u-foot{text-align:center;font-size:13px;font-weight:700;opacity:.9;margin:12px 0 0}
+.u-own{display:inline-flex;align-items:center;gap:8px}
+.u-own .av{width:28px;height:28px;font-size:13px;border:1px solid rgba(255,255,255,.4)}
+.u-log{margin:0 2px 12px;padding:12px 16px;font-size:14px;font-weight:700;text-align:center}
+.u-log svg{width:15px;height:15px;vertical-align:-2px}
+.u-log .linkbtn{color:#fff;margin-left:8px;font-size:13px}
+.u-list{margin:0 2px;overflow:hidden}
+.u-list>b{display:block;font-size:14px;padding:14px 16px 10px}
+.u-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 16px;border:0;border-top:1px solid rgba(255,255,255,.14);background:none;color:#fff;text-align:left;font-size:16px;font-weight:700}
+.u-row i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.u-row i svg{width:12px;height:12px;opacity:0}
+.u-row[aria-pressed="true"]{background:rgba(120,190,255,.4)}
+.u-row[aria-pressed="true"] i{background:#fff;color:#1C64D8;border-color:#fff}
+.u-row[aria-pressed="true"] i svg{opacity:1}
+.u-list input{width:100%;min-height:52px;border:0;border-top:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:16px;padding:10px 16px}
+.u-red{background:linear-gradient(160deg,rgba(60,24,46,.6),rgba(120,40,60,.4))!important;border-color:rgba(255,110,130,.4)!important}
+.u-back{position:absolute;left:2px;top:0}
+.u-back svg,.u-prev svg{transform:rotate(180deg)}
+/* みんなを応援（1画面に1人） */
+.u-card{position:relative}
+.u-card h3.wx-goal{font-size:30px}
+.u-card .stamp{top:30%}
+.u-mh .maru{position:relative;left:auto;bottom:auto;display:inline-grid;vertical-align:middle;margin:-12px 0 -12px -6px}
+.u-mh .u-pd{margin-top:26px}
+.u-skip{display:block;margin:14px auto 0;color:#fff!important;font-size:14px;font-weight:700}
+.u-end{position:static;min-height:220px;border:1px solid rgba(255,255,255,.22);color:#fff;margin:0 2px}
+.u-end b{font-size:18px}
+/* 届いた応援 */
+body.uni #view .harsh-zone{--h-red:#FF8A9C;--h-muted:rgba(255,224,230,.9)} /* 紺の上の辛口ロック：件数・説明文が薄かった(2.3・2.8) */
+body.b-detail #view .corner{display:none}
+body.b-detail #view .who{margin:0}
+body.b-detail #view .cardmenu{top:18px}
+body.b-detail #view .who [data-follow]{margin-right:34px}
+body.b-detail #view .msg{justify-content:center;text-align:center}
+/* カレンダー */
+.u-month .cal-h{position:relative;justify-content:center;min-height:40px;margin:0 0 8px}
+.u-month .cal-h b{font-size:18px}
+.u-month .cal-nav{position:absolute;top:0;width:40px;height:40px;border-radius:50%;padding:0;color:#fff!important;font-size:20px;font-weight:400;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.14)}
+.u-month .cal-nav:disabled{opacity:.3}
+.u-month #cal-prev{left:0}.u-month #cal-next{right:0}
+.u-cal{margin:0 2px 14px;padding:14px}
+.u-cal .cal{margin:0;padding:0;border:0}
+.u-cal .cal-g{gap:5px}
+.u-cal .cal-w{font-size:12px}
+.u-cal .cal-d{border-radius:50%;border-color:transparent;background:none;font-size:15px}
+.u-cal .cal-d.rest{background:none;border:1.5px dashed rgba(255,255,255,.75)}
+.u-cal .cal-d.sel{box-shadow:none;background:rgba(255,255,255,.22)}
+.u-cal .cal-d.on.sel{background:rgba(120,190,255,.75)}
+.u-cal .cal-day{border-top:1px solid rgba(255,255,255,.16);padding-top:10px;font-size:15px;font-weight:700}
+.u-cal .cal-day .linkbtn,.u-cal .log-y .linkbtn{color:#fff;margin-left:8px}
+.u-leg{display:flex;justify-content:center;gap:18px;font-size:12px;font-weight:700;margin:10px 0 0}
+.u-leg span{display:inline-flex;align-items:center;gap:6px}
+.u-leg i{width:14px;height:14px;border-radius:50%;background:rgba(120,190,255,.75)}
+.u-leg i.r{background:none;border:1.5px dashed #fff}
+.u-leg i.t{background:none;border:2px solid #fff}
+/* 入力（1画面に1つ） */
+.u-step{height:92%;display:flex;flex-direction:column}
+.u-step .u-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.u-step .u-sh .wx-menu svg{width:18px;height:18px}
+.u-step .u-sh .wx-dots{margin:0}
+.u-step .u-body{flex:1;overflow:auto}
+.sheet.u-step h2{font-size:28px;text-align:center;margin:0 0 6px}
+.u-step .u-sub{text-align:center;font-size:14px;margin:0 0 20px;opacity:.92}
+.u-step textarea,.u-step .u-in{width:100%;border:1px solid rgba(255,255,255,.26);border-radius:22px;background:rgba(255,255,255,.13);color:#fff;font:inherit;font-size:22px;font-weight:700;text-align:center;padding:20px 16px;resize:none}
+.u-step .u-in{font-size:17px;padding:13px 16px;border-radius:16px}
+.u-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.u-chips button{border:1px solid rgba(255,255,255,.26);border-radius:99px;background:rgba(255,255,255,.13);color:#fff;font-size:14px;font-weight:700;padding:10px 16px}
+.u-chips button[aria-pressed="true"]{background:rgba(120,190,255,.5);border-color:rgba(190,225,255,.7)}
+.u-opt{border:1px solid rgba(255,255,255,.22);border-radius:22px;background:rgba(255,255,255,.13);overflow:hidden}
+.u-opt .u-row:first-child{border-top:0}
+.u-opt small{display:block;font-size:13px;font-weight:500;opacity:.9}
+.u-step .u-cta{width:100%;margin:14px 0 0}
+.u-step .err{text-align:center}
 </style>
 
 <div class="app" hidden>
   <header class="top">
-    <div class="logo"><img class="logo-icon" src="data:image/png;base64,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" alt="" aria-hidden="true"><h1>rooter</h1></div>
+    <div class="logo"><img class="logo-icon" src="data:image/png;base64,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" alt="" aria-hidden="true"><h1>つながる目標</h1></div>
     <div class="hgroup">
       <button class="acct bell" id="bellBtn" type="button" aria-label="通知" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="bellBadge" hidden>0</span></button>
       <button class="acct" id="acctBtn" type="button" aria-label="プロフィール" hidden></button>
@@ -448,7 +669,7 @@ const daysLeft=due=>Math.max(0,Math.ceil((new Date(due+'T23:59:59')-now())/864e5
 // RT-014 A-1：期限なしの目標（due が空）でも壊れない表示
 const leftText=due=>due?`あと${daysLeft(due)}日`:'期限なし';
 const ago=t=>{const m=Math.round((now()-t)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
-const plusDays=d=>{const x=new Date(now()+d*864e5);return x.toISOString().slice(0,10)};
+const plusDays=d=>{const x=new Date(now()+d*864e5);const p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`};
 
 function makeComments(g, kind, k=5){
   if(kind==='cheer') return pick(CHEER_PEOPLE,k).map((p,i)=>({n:p.n,c:p.c,t:fill(CHEERS[(i+Math.floor(Math.random()*8))%8],g),at:now()-(i+1)*37e5}));
@@ -496,9 +717,9 @@ const toNative=(m)=>{ try{ if(window.ReactNativeWebView) window.ReactNativeWebVi
 const INVITE_URL='https://apps.apple.com/app/id6828425683?pt=129406874&ct=invite';
 const INVITE_TEXTS={
   // 採用：芯（バカにされた分だけ続けられる）に寄せた文
-  core:{ja:'バカにされた目標ほど、続けたら勝ち。応援も辛口も力にできるアプリ rooter で続けてる。一緒にやろう',en:"The goals people laugh at are the ones worth finishing. I'm using rooter to turn both cheers and harsh comments into fuel. Join me"},
+  core:{ja:'バカにされた目標ほど、続けたら勝ち。応援も辛口も力にできるアプリ「つながる目標」で続けてる。一緒にやろう',en:"The goals people laugh at are the ones worth finishing. I'm using Tsunagaru Mokuhyo to turn both cheers and harsh comments into fuel. Join me"},
   // 予備：応援に寄せた文（切り替えるときは INVITE_TEXT を INVITE_TEXTS.cheer に）
-  cheer:{ja:'目標に毎日応援が届くアプリ rooter を使ってるよ。一緒に続けよう',en:"I'm using rooter, an app that sends you cheers for your goals every day. Let's keep going together"},
+  cheer:{ja:'目標に毎日応援が届くアプリ「つながる目標」を使ってるよ。一緒に続けよう',en:"I'm using Tsunagaru Mokuhyo, an app that sends you cheers for your goals every day. Let's keep going together"},
 };
 const INVITE_TEXT=INVITE_TEXTS.core;
 const inviteMessage=()=>tplText(INVITE_TEXT)+'\n'+INVITE_URL;
@@ -513,7 +734,7 @@ function shareInvite(){
 function maybeInvitePrompt(){
   if(!S||S.invitePrompted) return false;
   S.invitePrompted=now(); save();
-  setTimeout(()=>confirmSheet({title:'おめでとうございます！',body:'続けられたこと、友達にも教えてみませんか？ rooter の招待の文とストアのリンクを送れます。',ok:'友達を招待',no:'閉じる',onOk:shareInvite}),900);
+  setTimeout(()=>confirmSheet({title:'おめでとうございます！',body:'続けられたこと、友達にも教えてみませんか？「つながる目標」の招待の文とストアのリンクを送れます。',ok:'友達を招待',no:'閉じる',onOk:shareInvite}),900);
   return true;
 }
 // 「今日やった」の記録忘れのお知らせ用：進行中の目標があるか・今日まだ記録していないか
@@ -539,64 +760,177 @@ let route={name:'home'}; let deckPos={};
 function go(name,extra={}){
   if(name==='new'){openNew();return}
   route={name,...extra};
-  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.go===name||(name==='detail'&&t.dataset.go==='home')?'page':'false'));
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.go===name||((name==='detail'||name==='calendar')&&t.dataset.go==='home')?'page':'false'));
   render(); window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 function render(){
   renderAcctBtn(); renderBell();
+  document.body.classList.add('home-wx');document.body.classList.toggle('uni',['feed','detail','calendar','friend'].includes(route.name));document.body.classList.toggle('b-detail',route.name==='detail'); // RT-021：friend も紺の見た目（12/18 決定）
   const fb=document.getElementById('feedBadge'); fb.hidden=true;
   if(route.name==='home') renderHome();
   else if(route.name==='detail') renderDetail();
+  else if(route.name==='calendar') renderCalendar();
   else if(route.name==='feed') renderFeed();
   else if(route.name==='friend') renderFriend();
 }
 
-/* ---------- home ---------- */
+/* ---------- home（RT-020 天気アプリ風ホーム・完成イメージ準拠） ---------- */
+let homeIdx=0, homeTab='cheer';
+const CAL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>';
+const MENU_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const CHEV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const BOLT_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>';
+const HORN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6"/></svg>';
+const PEOPLE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5M18 20a6 6 0 0 0-3-5.2"/></svg>';
+const BOOK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2V5z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2V5z"/></svg>';
+const CLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const DOW=['日','月','火','水','木','金','土'];
+const jpDate=d=>{const [y,m,dd]=d.split('-').map(Number);return `${y}年${m}月${dd}日`};
+// ③ 進捗率＝作成日〜達成日の経過割合（期限がある目標だけ・0〜100）。達成済みは100
+const progPct=g=>{ if(g.achieved) return 100; if(!g.due) return null; const st=g.created||now(); const total=new Date(g.due+'T23:59:59')-st; if(total<=0) return 100; return Math.max(0,Math.min(100,Math.round((now()-st)/total*100))); };
+function bindSwipe(el,next,prev){
+  if(!el) return; let sx=0,drag=false;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input,textarea,label'))return;drag=true;sx=e.clientX;});
+  el.addEventListener('pointerup',e=>{if(!drag)return;drag=false;const dx=e.clientX-sx;if(dx<-55)next();else if(dx>55)prev();});
+  el.addEventListener('pointercancel',()=>drag=false);
+}
+// ⑦ 活動の記録：実データ（logs＝日付＋内容）を表示。科目・取り組み時間はデータにある場合のみ表示
+function recRows(g){
+  const logs=[...(g.logs||[])].reverse().slice(0,6);
+  if(!logs.length) return `<div class="rempty">まだ記録はありません。<br>「今日やった」を押すと、ここに残ります。</div>`;
+  return logs.map(l=>{
+    const d=new Date(l.day+'T00:00:00'), md=(d.getMonth()+1)+'/'+d.getDate(), w=DOW[d.getDay()];
+    const subj=l.subj||'', content=l.text||'', min=Number(l.min)>0?Math.floor(l.min):0;
+    const icon=subj?`<b>${esc(subj[0])}</b>`:BOOK_SVG;
+    const ic=subj?colorFor(subj):'rgba(255,255,255,.18)';
+    return `<div class="rr">
+      <div class="rd"><b>${md}</b><span>(${w})</span></div>
+      <div class="ri" style="--ic:${ic}">${icon}</div>
+      <div class="rc"><b>${esc(subj||content)}</b>${subj&&content?`<span>${esc(content)}</span>`:''}</div>
+      ${min?`<div class="rt">${CLOCK_SVG} ${min}分</div>`:''}
+    </div>`;
+  }).join('');
+}
 function renderHome(){
   const gs=[...S.goals].sort((a,b)=>b.created-a.created);
-  view.innerHTML=`
-    <p class="lead">目標は最初は非公開（自分だけの記録）。「みんなに公開する」を押すと、ほかの人から応援コメントが届きます。逆境プランの辛口コメントはロック付きです。</p>
-    ${gs.some(g=>!g.sample)?'':`<div class="tpl-box" id="home-tpl">
-      <h3>見本から始める</h3>
-      <p>押すと目標カードに入ります。公開はあなたが「みんなに公開する」を選んだときだけ。</p>
-      <div class="tpl-list">${HOME_TEMPLATES.map(i=>tplBtn(i,true)).join('')}</div>
-    </div>`}
-    <div class="sec-h"><h2>マイ目標</h2><small>${gs.length}枚</small></div>
-    <div class="glist">${gs.length?gs.map((g,i)=>`
-      <button class="gcard" data-id="${g.id}">
-        <span class="idx" aria-hidden="true">目<small>${String(gs.length-i).padStart(2,'0')}</small></span>
-        <h3>${esc(g.text)}</h3>
-        <span class="gmeta">
-          ${g.achieved?`<span class="pill done">${ICON.check} 達成</span>`:`<span class="pill">${leftText(g.due)}</span>`}
-          ${g.achieved||g.sample?'':todayLog(g)?`<span class="pill logged">${ICON.check} 今日やった${logStreak(g)>1?` · ${logStreak(g)}日連続`:''}</span>`:isRest(g,dayKey(now()))?`<span class="pill">今日は休む日</span>`:`<span class="pill lognot quick" role="button" tabindex="0" data-quicklog="${g.id}" aria-label="今日やったを記録する">＋ 今日やった</span>`}
-          ${g.cheerOn?`<span class="pill cheer">${ICON.heart} 応援 ${g.cheers.length}</span>`:''}
-          ${g.harshOn?`<span class="pill harsh">${g.unlocked?ICON.flame:ICON.lock} 辛口 ${harshList(g).length}</span>`:''}
-          ${g.sample?'<span class="pill sample">サンプル</span>':g.published?'':'<span class="pill">非公開</span>'}
-        </span>
-      </button>`).join(''):`<div class="empty">まだ目標がありません。<br>下の＋から1枚目を作りましょう。</div>`}
-    </div>`;
-  view.querySelectorAll('.gcard').forEach(b=>b.onclick=()=>go('detail',{id:b.dataset.id,tab:'cheer'}));
-  view.querySelectorAll('#home-tpl [data-tpl]').forEach(b=>b.onclick=()=>openNew(+b.dataset.tpl));
-  // ホームから1タップで「今日やった」を記録（カードは開かない）
-  view.querySelectorAll('[data-quicklog]').forEach(p=>{
-    const run=e=>{
-      e.stopPropagation(); e.preventDefault();
-      const g=S.goals.find(x=>x.id===p.dataset.quicklog); if(!g||todayLog(g)) return;
-      doLog(g,QUICK_LOG_TEXT,{undo:true}); renderHome();
-    };
-    p.onclick=run;
-    p.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')run(e)};
-  });
+  if(!gs.length){
+    view.innerHTML=`<div class="wx">
+      <div class="wx-hero" style="margin-top:22px"><div class="wx-herolbl">はじめよう</div><h1 class="wx-goal">目標を1つ<br>決めよう</h1></div>
+      <div class="glass wx-mcard wx-cta" style="margin:0 2px"><p class="mt">見本から選ぶと、すぐに始められます。</p>
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+          ${HOME_TEMPLATES.map(i=>`<button class="wx-btn ghost" data-tpl="${i}" style="width:100%">${esc(tplText(GOAL_TEMPLATES[i]))}</button>`).join('')}
+        </div>
+      </div></div>`;
+    view.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>openNew(+b.dataset.tpl));
+    return;
+  }
+  if(homeIdx>=gs.length) homeIdx=0;
+  const g=gs[homeIdx];
+  const st=logStreak(g), pct=progPct(g);
+  if((homeTab==='harsh'&&!g.harshOn)) homeTab='cheer';
+  view.innerHTML=`<div class="wx">
+    <div class="wx-hero">
+      <button class="wx-menu wx-heromenu" id="wx-menu" aria-label="この目標のメニュー">${MENU_SVG}</button>
+      <div class="wx-herolbl">現在の目標</div>
+      <div class="wx-titlerow">
+        ${gs.length>1?`<button class="wx-arrow l" id="g-prev" aria-label="前の目標">‹</button>`:''}
+        <h1 class="wx-goal" id="wx-goal">${esc(g.text)}</h1>
+        ${gs.length>1?`<button class="wx-arrow r" id="g-next" aria-label="次の目標">›</button>`:''}
+      </div>
+      <div class="wx-date">${g.achieved?`${ICON.check} 達成しました`:g.due?`目標達成日：${jpDate(g.due)}`:'期限なし'}</div>
+      ${gs.length>1?`<div class="wx-dots" id="wx-dots">${gs.map((_,i)=>`<i class="${i===homeIdx?'on':''}" data-gi="${i}"></i>`).join('')}</div>`:''}
+    </div>
+    <div class="glass wx-prog2">
+      <div class="pp"><div class="pl">${BOLT_SVG} 進捗 <b>${pct==null?'—':pct+'%'}</b></div><div class="gauge"><i style="width:${pct==null?0:pct}%"></i></div></div>
+      <div class="pdiv"></div>
+      <div class="pp pr"><div class="pl">${ICON.flame.replace('<svg','<svg style="color:#FF9B3D"')} 継続 <b>${st}<small>日</small></b></div></div>
+    </div>
+    <div class="wx-cards">
+      ${g.cheerOn?`<button class="cbtn ${homeTab==='cheer'?'on':''}" data-seg="cheer">${HORN_SVG}<span>応援カード</span></button>`:''}
+      ${g.harshOn?`<button class="cbtn ${homeTab==='harsh'?'on h':''}" data-seg="harsh">${ICON.flame.replace('<svg','<svg width="15" height="15"')}<span>辛口カード</span></button>`:''}
+      <button class="cbtn ${homeTab==='mina'?'on':''}" data-seg="mina">${PEOPLE_SVG}<span>他の人を応援</span></button>
+    </div>
+    <div id="wxpane"></div>
+    <button class="glass wx-calc" id="wx-cal">${CAL_SVG}<span>カレンダー</span><span class="ar">${CHEV_SVG}</span></button>
+    <div class="glass wx-rec">
+      <div class="rh">${BOOK_SVG}<b>活動の記録</b><button class="rall" id="wx-all">すべて見る ${CHEV_SVG}</button></div>
+      ${recRows(g)}
+    </div>
+    <p class="wx-note">進捗は「達成日までの経過」から表示しています。科目・取り組み時間は、記録に入力があるとここに表示されます。</p>
+  </div>`;
+  document.getElementById('wx-menu').onclick=()=>openGoalMenu(g);
+  document.getElementById('wx-cal').onclick=()=>go('calendar',{id:g.id});
+  const wa=document.getElementById('wx-all'); if(wa) wa.onclick=()=>go('calendar',{id:g.id});
+  const switchGoal=dir=>{const n=homeIdx+dir;if(n>=0&&n<gs.length){homeIdx=n;homeTab='cheer';renderHome()}};
+  const gp=document.getElementById('g-prev'); if(gp) gp.onclick=()=>switchGoal(-1);
+  const gn=document.getElementById('g-next'); if(gn) gn.onclick=()=>switchGoal(1);
+  view.querySelectorAll('#wx-dots [data-gi]').forEach(d=>d.onclick=()=>{homeIdx=+d.dataset.gi;homeTab='cheer';renderHome()});
+  bindSwipe(document.querySelector('.wx-titlerow'),()=>switchGoal(1),()=>switchGoal(-1));
+  view.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{homeTab=b.dataset.seg;renderHome()});
+  wxPane(document.getElementById('wxpane'),g);
+}
+function wxPane(host,g){
+  if(homeTab==='mina'){
+    host.innerHTML=`<div class="wx-mwrap"><div class="glass wx-mcard wx-cta"><p class="mt">ほかの人の目標を応援しよう。<br>あなたにも応援が返ってきます。</p><button class="wx-btn" id="wx-mina">他の人を応援する</button></div></div><div class="wx-mfoot"></div>`;
+    document.getElementById('wx-mina').onclick=()=>go('feed');
+    return;
+  }
+  if(homeTab==='harsh'){
+    const list=harshList(g);
+    if(!g.unlocked){
+      host.innerHTML=`<div class="wx-mwrap"><div class="glass wx-mcard harshc wx-lock">${ICON.lock.replace('<svg','<svg width="30" height="30" style="color:#FF8A9C"')}<div class="lk">${list.length}件の辛口コメント</div><p class="lp">「お前には無理」系の言葉です。見るかはあなたが決めてください。</p><button class="wx-btn ghost" id="wx-unlock">見てみる</button></div></div><div class="wx-mfoot"></div>`;
+      document.getElementById('wx-unlock').onclick=()=>go('detail',{id:g.id,tab:'harsh'});
+      return;
+    }
+    if(!list.length){host.innerHTML=`<div class="wx-mwrap"><div class="glass wx-mcard harshc wx-cta"><p class="mt">まだ辛口コメントは届いていません。</p></div></div><div class="wx-mfoot"></div>`;return}
+    wxDeck(host,list,c=>`<p class="mt">${esc(c.t)}</p>`,'harsh');
+    return;
+  }
+  const list=g.cheers||[];
+  if(!list.length){
+    host.innerHTML=`<div class="wx-mwrap"><div class="glass wx-mcard wx-cta"><p class="mt">${g.published||g.sample?'まだ応援は届いていません。<br>届くまで少し待ちましょう。':'この目標は非公開です。<br>公開すると、みんなから応援が届きます。'}</p>${g.published||g.sample?'':`<button class="wx-btn" id="wx-pub">みんなに公開する</button>`}</div></div><div class="wx-mfoot"></div>`;
+    const pb=document.getElementById('wx-pub'); if(pb) pb.onclick=()=>go('detail',{id:g.id,tab:'cheer'});
+    return;
+  }
+  wxDeck(host,list,c=>`<p class="mt">${esc(c.t)}</p>`,'cheer');
+}
+function wxDeck(host,items,textOf,tab){
+  let i=0; const n=items.length, dn=Math.min(n,6);
+  function draw(){
+    const act=n<=1?0:Math.round(i/(n-1)*(dn-1));
+    host.innerHTML=`<div class="wx-mwrap">
+        ${n>1?`<button class="wx-marrow l" data-p ${i<=0?'disabled':''} aria-label="前のカード">‹</button><button class="wx-marrow r" data-n ${i>=n-1?'disabled':''} aria-label="次のカード">›</button>`:''}
+        <article class="glass wx-mcard ${tab==='harsh'?'harshc':''}">${textOf(items[i],i)}</article>
+      </div>
+      <div class="wx-mfoot"><span class="wx-ctr">${i+1} / ${n}</span>${n>1?`<div class="wx-dots sm">${Array.from({length:dn},(_,k)=>`<i class="${k===act?'on':''}"></i>`).join('')}</div>`:''}</div>`;
+    const p=host.querySelector('[data-p]'), nx=host.querySelector('[data-n]');
+    if(p) p.onclick=()=>{if(i>0){i--;draw()}};
+    if(nx) nx.onclick=()=>{if(i<n-1){i++;draw()}};
+    bindSwipe(host.querySelector('.wx-mcard'),()=>{if(i<n-1){i++;draw()}},()=>{if(i>0){i--;draw()}});
+  }
+  draw();
 }
 
 /* ---------- deck engine ---------- */
+/* RT-018（12/14 本人決定）：アプリが用意したカードには左下に ◯。押すと説明が出る
+   対象＝アプリの中で作る自動カード（auto）と、毎日10時の運営カード（送り手の uid が rooter- で始まる。利用者の uid はログインの仕組みが決めるので重ならない） */
+const isPrepared=c=>!!c&&(c.auto===true||String(c.uid||'').startsWith('rooter-'));
+const MARU_TEXT='このカードは、アプリが用意したものです';
+const maruHtml=c=>isPrepared(c)?'<button type="button" class="maru" data-maru aria-label="アプリが用意したカードの説明"></button>':'';
+function toggleMaru(btn){
+  const card=btn.closest('.dcard,.u-mh'), old=card.querySelector('.maru-tip');
+  if(old){old.remove();return}
+  const t=document.createElement('div');t.className='maru-tip';t.setAttribute('role','status');t.textContent=MARU_TEXT;
+  card.append(t);setTimeout(()=>t.remove(),4000);
+}
 function mountDeck(host,{items,cls,card,start=0,canSwipe,onEnd,endHtml,hint,onMove}){
   let i=Math.min(start,items.length);
   host.innerHTML=`<div class="deck"></div><div class="deck-foot"><span class="deck-ctr"></span><span class="arrows"><button class="btn" data-a="prev" aria-label="前のカード">←</button><button class="btn" data-a="next" aria-label="次のカード">→</button></span></div>${hint?`<p class="hint">${hint}</p>`:''}`;
   const stage=host.querySelector('.deck'),ctr=host.querySelector('.deck-ctr');
   const api={get i(){return i},draw,fly,stage};
+  stage.addEventListener('click',e=>{const m=e.target.closest('[data-maru]');if(m)toggleMaru(m)});
   function draw(){
     stage.innerHTML='';
     host.querySelector('[data-a="prev"]').disabled=i<=0;
@@ -604,7 +938,7 @@ function mountDeck(host,{items,cls,card,start=0,canSwipe,onEnd,endHtml,hint,onMo
     if(i>=items.length){stage.innerHTML=`<div class="deck-end">${endHtml()}</div>`;ctr.textContent=items.length?`${items.length} / ${items.length}`:'';onEnd&&onEnd(stage);return}
     for(let k=Math.min(i+2,items.length-1);k>=i;k--){
       const c=document.createElement('article');
-      c.className='dcard '+cls+(k===i?' top':'');
+      c.className='dcard '+cls+(k===i?' top':'')+(isPrepared(items[k])?' prepared':'');
       c.style.setProperty('--d',k-i);
       c.innerHTML=card(items[k],k);
       stage.append(c);
@@ -634,60 +968,73 @@ function mountDeck(host,{items,cls,card,start=0,canSwipe,onEnd,endHtml,hint,onMo
   draw(); return api;
 }
 
-/* ---------- detail ---------- */
+/* ---------- detail（RT-021 B：届いた応援・辛口だけ。今日の記録とカレンダーは calendar 画面、達成は「…」の中） ---------- */
+const BACK_BTN='<button type="button" class="wx-menu u-back" id="back" aria-label="もどる">'+CHEV_SVG+'</button>';
+const uRow=(t,on,sub)=>`<button type="button" class="u-row" data-v="${esc(t)}" aria-pressed="${!!on}"><i>${ICON.check}</i><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
+const rerenderGoal=()=>{if(route.name==='calendar')renderCalendar();else if(route.name==='detail')renderDetail();};
 function renderDetail(){
   const g=S.goals.find(x=>x.id===route.id); if(!g){go('home');return}
   const tab=(route.tab==='harsh'&&g.harshOn)||!g.cheerOn?'harsh':'cheer';
-  view.innerHTML=`
-    <button class="back" id="back">← マイ目標</button>
-    <section class="hero">
-      <small>${g.published||g.sample?`公開中の目標 · ${ago(g.created)}に公開`:`非公開（自分だけの記録） · ${ago(g.created)}に作成`}</small>
-      <h2>${esc(g.text)}</h2>
-      <span class="gmeta">${g.achieved?`<span class="pill done">${ICON.check} 達成済み</span>`:(g.due?`<span class="pill">期限 ${g.due.replace(/-/g,'/')}（あと${daysLeft(g.due)}日）</span>`:'<span class="pill">期限なし</span>')}${g.sample?'<span class="pill sample">サンプル</span>':''}</span>
-    </section>
-    <div class="goal-tools">
-      ${g.achieved?'':`<button class="btn sun" id="achieve">${ICON.check} 目標を達成した</button>`}
-      ${g.published||g.sample||g.achieved?'':`<button class="btn" id="gpublish">みんなに公開する</button>`}
-      <button class="gmenu" id="gmenu" aria-label="目標のメニュー">⋯</button>
+  const state=g.achieved?`${ICON.check} 達成しました`:g.due?`期限 ${jpDate(g.due)}（あと${daysLeft(g.due)}日）`:'期限なし';
+  view.innerHTML=`<div class="wx">
+    <div class="wx-hero">${BACK_BTN}<button class="wx-menu wx-heromenu" id="gmenu" aria-label="目標のメニュー">${MENU_SVG}</button>
+      <div class="wx-herolbl">${tab==='harsh'?'届いた辛口':'届いた応援'}</div>
+      <div class="wx-titlerow"><h1 class="wx-goal">${esc(g.text)}</h1></div>
+      <div class="wx-date">${g.published||g.sample?'公開中':'非公開（自分だけ）'} · ${state}${g.sample?' · サンプル':''}</div>
     </div>
-    ${g.achieved||g.sample?'':logBoxHtml(g)}
-    ${g.cheerOn&&g.harshOn?`<div class="seg" role="tablist">
-      <button role="tab" class="c" aria-selected="${tab==='cheer'}" data-t="cheer">${ICON.heart} 応援 ${g.cheers.length}</button>
-      <button role="tab" class="h" aria-selected="${tab==='harsh'}" data-t="harsh">${g.unlocked?ICON.flame:ICON.lock} 裏・辛口 ${harshList(g).length}</button>
+    ${g.published||g.sample||g.achieved?'':`<button class="wx-btn u-cta u-pub" id="gpublish">みんなに公開する</button>`}
+    ${g.cheerOn&&g.harshOn?`<div class="wx-cards" role="tablist">
+      <button role="tab" aria-selected="${tab==='cheer'}" class="cbtn ${tab==='cheer'?'on':''}" data-t="cheer">${HORN_SVG}<span>応援 ${g.cheers.length}</span></button>
+      <button role="tab" aria-selected="${tab==='harsh'}" class="cbtn ${tab==='harsh'?'on h':''}" data-t="harsh">${(g.unlocked?ICON.flame:ICON.lock).replace('<svg','<svg width="15" height="15"')}<span>辛口 ${harshList(g).length}</span></button>
     </div>`:''}
-    <div id="pane"></div>`;
+    <div id="pane"></div></div>`;
   document.getElementById('back').onclick=()=>go('home');
-  const ach=document.getElementById('achieve'); if(ach) ach.onclick=()=>openAchieve(g);
   const gp=document.getElementById('gpublish'); if(gp) gp.onclick=()=>confirmSheet({title:'みんなに公開しますか？',body:`「${esc(g.text)}」がみんなのフィードに出て、ほかの人から応援が届くようになります。名前と写真も一緒に表示されます。`,ok:'公開する',onOk:()=>publishNewGoal(g)});
   document.getElementById('gmenu').onclick=()=>openGoalMenu(g);
-  const lf=document.getElementById('logf');
-  if(lf) lf.onsubmit=e=>{
-    e.preventDefault();
-    const v=document.getElementById('log-text').value.trim(), er=document.getElementById('log-err');
-    if(!v){er.textContent='今日やったことをひとこと書いてください';return}
-    if(hasBad(v)){er.textContent='不適切な表現が含まれています。書き直してください';return}
-    doLog(g,v); renderDetail();
-  };
-  const lu=document.getElementById('log-undo');
-  if(lu) lu.onclick=()=>{undoLog(g);renderDetail()};
-  view.querySelectorAll('[data-logq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('log-text'),b.textContent));
-  bindCal(g);
   view.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{route.tab=b.dataset.t;renderDetail()});
   const pane=document.getElementById('pane');
   tab==='cheer'?paneCheer(pane,g):paneHarsh(pane,g);
 }
-// 詳細画面の「今日やった」欄
-function logBoxHtml(g){
-  const t=todayLog(g), st=logStreak(g);
-  const recent=[...(g.logs||[])].reverse().slice(0,7);
-  const head=`<div class="log-h"><b>今日やった</b><span>${st?`🔥 ${st}日連続`:'毎日ひとこと記録すると、応援が届きます'}</span></div>`;
-  const body=t
-    ?`<p class="log-done"><span>${ICON.check} 今日の記録：「${esc(t.text)}」</span><small>明日もここから記録しよう · <button type="button" class="linkbtn" id="log-undo">取り消す</button></small></p>`
-    :`<form class="send-row" id="logf"><input id="log-text" maxlength="40" placeholder="例：英単語を30個おぼえた" autocomplete="off"><button class="btn primary">今日やった</button></form>
-      <div class="chips" style="margin-top:8px">${['ちょっとだけ進めた','予定どおりできた','いつもより多くできた'].map(q=>`<button type="button" class="chip" data-logq>${q}</button>`).join('')}</div>
-      <p class="err" id="log-err" role="status"></p>`;
-  const hist=recent.length?`<ul class="log-list">${recent.map(l=>`<li><span>${l.day.slice(5).replace('-','/')}</span>${esc(l.text)}</li>`).join('')}</ul>`:'';
-  return `<section class="logbox" aria-label="今日やった">${head}${body}${yesterdayHtml(g)}${calHtml(g)}${hist}</section>`;
+/* ---------- calendar（RT-021 B：カレンダー専用。月・やった日・今日の記録。下のボタンは「記録する」1つ） ---------- */
+function renderCalendar(){
+  const g=S.goals.find(x=>x.id===route.id); if(!g){go('home');return}
+  const t=todayLog(g), st=logStreak(g), canLog=!g.achieved&&!g.sample;
+  let head=''; const body=calHtml(g).replace(/<div class="cal-h">[\s\S]*?<\/div>/,m=>{head=m;return ''});
+  view.innerHTML=`<div class="wx">
+    <div class="wx-hero">${BACK_BTN}<div class="wx-herolbl">${esc(short(g.text))}</div><h1 class="wx-goal">カレンダー</h1>
+      <div class="wx-date">${st?`${st}日連続で記録しています`:'毎日ひとこと記録すると、応援が届きます'}</div></div>
+    <div class="glass u-cal"><div class="u-month">${head}</div>${body}
+      <div class="u-leg"><span><i></i>やった日</span><span><i class="r"></i>休む日</span><span><i class="t"></i>今日</span></div>
+      ${canLog?yesterdayHtml(g):''}</div>
+    ${!canLog?'':t?`<div class="glass u-log">${ICON.check} 今日の記録：「${esc(t.text)}」<button type="button" class="linkbtn" id="log-undo">取り消す</button></div>`:`<button class="wx-btn u-cta u-rec" id="u-rec">今日やったことを記録する</button>`}
+    <div class="glass wx-rec"><div class="rh">${BOOK_SVG}<b>活動の記録</b></div>${recRows(g)}</div></div>`;
+  document.getElementById('back').onclick=()=>go('home');
+  bindCal(g);
+  const r=document.getElementById('u-rec'); if(r) r.onclick=()=>openRecord(g);
+  const lu=document.getElementById('log-undo'); if(lu) lu.onclick=()=>{undoLog(g);renderCalendar()};
+}
+// 今日やったことを書くシート（1画面に1つ）
+function openRecord(g){
+  layer.innerHTML=`<div class="scrim" id="scrim"><form class="sheet uni-sheet u-step" id="logf" style="height:auto" aria-labelledby="lr-h">
+    <div class="u-sh"><span style="width:42px"></span><button type="button" class="wx-menu" id="lr-x" aria-label="とじる">✕</button></div>
+    <h2 id="lr-h">今日やったこと</h2><p class="u-sub">ひとことで大丈夫です</p>
+    <textarea id="log-text" rows="2" maxlength="40" placeholder="例：英単語を30個おぼえた"></textarea>
+    <div class="u-chips">${['ちょっとだけ進めた','予定どおりできた','いつもより多くできた'].map(q=>`<button type="button" data-logq>${q}</button>`).join('')}</div>
+    <p class="err" id="log-err" role="status"></p>
+    <button class="wx-btn u-cta" id="lr-ok">記録する</button>
+  </form></div>`;
+  const close=()=>layer.innerHTML='';
+  document.getElementById('lr-x').onclick=close;
+  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  layer.querySelectorAll('[data-logq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('log-text'),b.textContent));
+  document.getElementById('logf').onsubmit=e=>{
+    e.preventDefault();
+    const v=document.getElementById('log-text').value.trim(), er=document.getElementById('log-err');
+    if(!v){er.textContent='今日やったことをひとこと書いてください';return}
+    if(hasBad(v)){er.textContent='不適切な表現が含まれています。書き直してください';return}
+    close(); doLog(g,v); rerenderGoal();
+  };
+  setTimeout(()=>{const i=document.getElementById('log-text');if(i)i.focus()},50);
 }
 /* ---------- RT-008 記録忘れの救済（昨日の分だけ）---------- */
 const yesterdayKey=()=>{const d=new Date(now());d.setDate(d.getDate()-1);return dayKey(d.getTime())};
@@ -717,7 +1064,7 @@ function doLogYesterday(g,text){
   save();
   syncLatestLog(g);
   const ms=MILESTONES.includes(st)&&!(g.milestones&&g.milestones[st])?st:0;
-  toastMsg(st>1?`昨日の分を記録しました（${st}日連続）`:'昨日の分を記録しました',{label:'取り消す',onClick:()=>{undoLogYesterday(g,entry,ms);if(route.name==='detail')renderDetail();}});
+  toastMsg(st>1?`昨日の分を記録しました（${st}日連続）`:'昨日の分を記録しました',{label:'取り消す',onClick:()=>{undoLogYesterday(g,entry,ms);rerenderGoal();}});
   showMilestone(g,st);
 }
 // 足した直後のトーストからだけ取り消せる（あとからは消せない）
@@ -774,20 +1121,20 @@ function calHtml(g){
 }
 function bindCal(g){
   const c=calYm[g.id]; if(!c) return;
-  const mv=d=>{const x=new Date(c.y,c.m+d,1);c.y=x.getFullYear();c.m=x.getMonth();renderDetail()};
+  const mv=d=>{const x=new Date(c.y,c.m+d,1);c.y=x.getFullYear();c.m=x.getMonth();rerenderGoal()};
   const p=document.getElementById('cal-prev'), nx=document.getElementById('cal-next');
   if(p) p.onclick=()=>{if(!p.disabled)mv(-1)};
   if(nx) nx.onclick=()=>{if(!nx.disabled)mv(1)};
-  view.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{if(b.disabled)return;c.sel=b.dataset.cal;renderDetail()});
-  const cr=document.getElementById('cal-rest'); if(cr) cr.onclick=()=>{toggleRest(g,c.sel);postLogState();renderDetail()};
-  const yo=document.getElementById('logy-open'); if(yo) yo.onclick=()=>{logYOpen=g.id;renderDetail();const i=document.getElementById('logy-text');if(i)i.focus()};
+  view.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{if(b.disabled)return;c.sel=b.dataset.cal;rerenderGoal()});
+  const cr=document.getElementById('cal-rest'); if(cr) cr.onclick=()=>{toggleRest(g,c.sel);postLogState();rerenderGoal()};
+  const yo=document.getElementById('logy-open'); if(yo) yo.onclick=()=>{logYOpen=g.id;rerenderGoal();const i=document.getElementById('logy-text');if(i)i.focus()};
   const yf=document.getElementById('logf-y');
   if(yf) yf.onsubmit=e=>{
     e.preventDefault();
     const v=document.getElementById('logy-text').value.trim(), er=document.getElementById('logy-err');
     if(!v){er.textContent='昨日やったことをひとこと書いてください';return}
     if(hasBad(v)){er.textContent='不適切な表現が含まれています。書き直してください';return}
-    logYOpen=null; doLogYesterday(g,v); renderDetail();
+    logYOpen=null; doLogYesterday(g,v); rerenderGoal();
   };
   view.querySelectorAll('[data-logyq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('logy-text'),b.textContent));
 }
@@ -802,7 +1149,7 @@ async function paneCheer(pane,g){
   }
   const d=mountDeck(pane,{items:g.cheers,cls:'cheer',start:deckPos[key]||0,
     card:(c,k)=>`<div class="corner tl">応<span>${k+1}</span></div><div class="corner br">応<span>${k+1}</span></div>
-      ${c.uid?'<button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>':''}
+      ${c.uid?'<button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>':''}${maruHtml(c)}
       <div class="who">${avSpan(c.n,c.a,c.c)}<div><b>${esc(c.n)}</b><small>${ago(c.at)}</small></div>${followBtnHtml(c)}</div>
       ${c.l?`<p class="onlog">今日の記録「${esc(short(c.l))}」への応援</p>`:''}
       <p class="msg">${esc(c.t)}</p>`,
@@ -857,7 +1204,7 @@ async function paneHarsh(pane,g){
     <div style="display:flex;justify-content:center;margin-top:14px"><button class="hbtn ghost" id="relock">${ICON.lock.replace('<svg','<svg width="14" height="14"')} もう一度ロックする</button></div>`;
   const d=mountDeck(document.getElementById('hdeck'),{items:list,cls:'harsh',start:deckPos[key]||0,
     card:(c,k)=>`<div class="corner tl" style="color:#FF4058">逆<span>${k+1}</span></div><div class="corner br" style="color:#FF4058">逆<span>${k+1}</span></div>
-      ${c.uid?'<button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>':''}
+      ${c.uid?'<button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>':''}${maruHtml(c)}
       <div class="who"><span class="av">${esc(String(c.n||'？')[0])}</span><div><b>${esc(c.n)}</b><small>${ago(c.at)}</small></div></div>
       <p class="msg">${esc(c.t)}</p>
       <button class="hbtn" data-burn>見返してやる</button>`,
@@ -877,9 +1224,16 @@ async function paneHarsh(pane,g){
 }
 
 /* ---------- feed ---------- */
+// RT-018：アプリが用意した目標カード。本物の目標を全部出した後ろに並べる。誰にも送らず、保存もせず、1日30件にも数えない
+const PREP_SHOW=10; // 1回に出す枚数（「もう一度よみこむ」で入れかわる）
+const PREP_GOALS=["毎日30分勉強する","朝6時に起きる","週3回走る","毎日英単語10個覚える","夜12時までに寝る","毎日読書15分","筋トレ週4回","間食をやめる","毎日日記を書く","資格試験に合格する","毎日数学を10問解く","朝ごはんを毎日食べる","週5回30分歩く","毎日漢字を5個覚える","スマホ時間を1日2時間以内にする","毎日ストレッチ10分","週2回部屋を片付ける","毎日英会話を15分練習する","水を毎日1.5リットル飲む","毎週本を1冊読む","毎日計算ドリルをする","朝7時までに起きる","週3回腕立て伏せをする","毎日理科を20分勉強する","夜11時までに寝る","毎日ピアノを20分練習する","野菜を毎日食べる","週4回ジョギングする","毎日歴史を15分学ぶ","ゲーム時間を1日1時間以内にする","毎日腹筋30回","週1回部屋を掃除する","毎日国語を20分勉強する","朝日を浴びて散歩する","毎日プログラミングを30分する","甘い飲み物を控える","週3回ヨガをする","毎日地理を15分学ぶ","寝る前にスマホを見ない","毎日ギターを15分練習する","週5回自炊する","毎日英語リスニング20分","体重を3キロ落とす","毎日スクワット30回","週2回友達と運動する","毎日社会を20分勉強する","朝の支度を30分で終える","毎日タイピング練習10分","週4回筋トレと有酸素運動をする","毎日単語帳を復習する","夜更かしをやめる","毎日絵を15分描く","週3回プールで泳ぐ","毎日古典を10分読む","お菓子を週2回までにする","毎日瞑想5分","週1回新しい料理を作る","毎日生物を15分学ぶ","朝勉強を20分する","毎日プランク1分","週5回階段を使う","毎日化学を20分勉強する","寝る前に明日の準備をする","毎日書道を15分練習する","週3回自転車に乗る","毎日物理を20分勉強する","ジュースを水に替える","毎日深呼吸を10回する","週2回長距離を歩く","毎日作文を200字書く","朝食を抜かない","毎日腕立て伏せ20回","週4回ダンスを練習する","毎日世界史を15分学ぶ","夜10時以降食べない","毎日ランニング15分","週1回山登りをする","毎日日本史を15分学ぶ","早起きして朝活する","毎日縄跳び100回","週3回バドミントンをする","毎日英作文を3文書く","睡眠を7時間取る","毎日柔軟体操をする","週5回弁当を作る","毎日古文単語10個覚える","姿勢を良くする","毎日背筋30回","週2回テニスをする","毎日現代文を15分読む","間食を果物に替える","毎日目標を振り返る","週3回サッカーを練習する","毎日漢文を10分読む","朝のニュースを見る","毎日体幹トレーニングをする","週4回早歩きをする","毎日試験勉強を1時間する","健康診断の数値を改善する","毎日10分だけでも続ける"];
+const pickSome=(a,n)=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.slice(0,n)};
+const prepGoals=()=>{const names=pickSome(AUTO_NAMES,PREP_SHOW);return pickSome(PREP_GOALS,PREP_SHOW).map((text,i)=>({kind:'prep',auto:true,text,ownerName:names[i]}))};
 async function renderFeed(){
-  view.innerHTML=`<div class="sec-h"><h2>みんなの目標</h2><small></small></div>
-    <div id="fdeck"><p class="waiting"><span class="dots"><i></i><i></i><i></i></span>読み込み中…</p></div>`;
+  // RT-021 B：1画面に1人。ことばをえらぶ → 下のボタンで送る（送らないと次へ進めないのは今までどおり。◯ のカードは送信・保存・件数なし）
+  view.innerHTML=`<div class="wx u-feed"><div class="sec-h"><h2>みんなを応援</h2><small></small></div>
+    <p class="maru-note"><i role="img" aria-label="丸"></i><span>はアプリが用意したカード</span></p>
+    <div id="fdeck"><p class="waiting"><span class="dots"><i></i><i></i><i></i></span>読み込み中…</p></div></div>`;
   let items=[];
   try{
     const raw=await window.__fetchFeed();
@@ -901,34 +1255,59 @@ async function renderFeed(){
   if(route.name!=='feed') return; // 読み込み中に別画面へ移っていたら中断
   const host=document.getElementById('fdeck');
   const small=view.querySelector('.sec-h small');
-  if(!items.length){ host.innerHTML=dailyLeft()<=0?`<div class="empty">今日の${DAILY_MAX}件をすべて送りました。<br>また明日、応援を届けましょう。</div>`:'<div class="empty">いま応援できる目標がありません。<br>時間をおくと、ほかの人の目標が届きます。</div>'; if(small)small.textContent=''; return; }
-  const leftLabel=()=>`残り${Math.max(0,items.length-d.i)}枚 · 今日あと${dailyLeft()}件`;
-  host.innerHTML='';
+  const realN=items.length; // ここまでが本物の利用者の目標
+  if(!realN) host.insertAdjacentHTML('beforebegin',`<p class="feed-note">${dailyLeft()<=0?`今日の${DAILY_MAX}件をすべて送りました。また明日、応援を届けましょう。`:'いま応援できる、ほかの人の目標はありません。時間をおくと届きます。'}</p>`);
+  items=[...items,...prepGoals()];
+  const leftLabel=()=>realN-d.i>0?`残り${realN-d.i}枚 · 今日あと${dailyLeft()}件`:'';
   const done={};
-  const d=mountDeck(host,{items,cls:'feed',start:0,
-    canSwipe:(k,warn)=>{if(done[k])return true;if(warn){const e=view.querySelector('.top .err');if(e)e.textContent='コメントを送ると次へ進めます'}return false},
-    card:(f,k)=>{const h=f.kind==='harsh', lg=f.kind==='log';return `<div class="corner tl" style="color:${h?'#FF4058':'var(--blue)'}">${h?'逆':lg?'今':'応'}<span>${k+1}</span></div>
-      <button type="button" class="cardmenu" data-report aria-label="通報・ブロック">⋯</button>
-      <div class="owner">${avSpan(f.ownerName,f.ownerAvatar)}<div><b>${esc(f.ownerName)}</b><small>${leftText(f.due)} ·${h?'<b style="color:#FF4058">辛口でどうぞ</b>':lg?'<b style="color:var(--blue)">今日やった！応援して</b>':'<b style="color:var(--blue)">応援して</b>'}</small></div></div>
-      <h3>${esc(f.text)}</h3>
-      ${lg?`<p class="feedlog">今日やった：「${esc(f.lastLog.text)}」${num(f.lastLog.streak)>1?`<small>🔥 ${num(f.lastLog.streak)}日連続</small>`:''}</p>`:''}
-      <div class="chips">${(h?HARSH_QUICK:lg?LOG_QUICK:QUICK).map(q=>`<button class="chip" aria-pressed="false">${q}</button>`).join('')}</div>
-      <div class="send-row"><input id="cheer-${k}" maxlength="60" placeholder="${h?'ひとこと辛口を書く（暴言はNG）':'ひとこと応援を書く'}" autocomplete="off"><button class="btn primary" data-send disabled>送る</button></div>
+  // 1枚ずつ出す。d.i＝いま出しているカード、d.fly＝次へ（submit から使う）
+  const d={i:0,fly(dir,cb){d.i++;cb&&cb(d.i);draw()}};
+  const cardTop=()=>host.querySelector('.u-card');
+  function draw(){
+    const k=d.i, f=items[k];
+    if(!f){
+      host.innerHTML=`<div class="glass deck-end u-end">${realN?'<b>ぜんぶ応援しました</b><span>あなたの応援がみんなに届きました</span>':'<b>カードをぜんぶ見ました</b><span>ほかの人の目標は、時間をおくと届きます</span>'}<button class="wx-btn" id="again">もう一度よみこむ</button></div>`;
+      document.getElementById('again').onclick=()=>renderFeed();
+      if(small)small.textContent='';
+      return;
+    }
+    const prep=f.kind==='prep', h=f.kind==='harsh', lg=f.kind==='log';
+    host.innerHTML=`<article class="u-card${h?' harsh':''}">
+      <div class="wx-hero u-mh">${prep?'':'<button type="button" class="wx-menu wx-heromenu" data-report aria-label="通報・ブロック">'+MENU_SVG+'</button>'}
+        <div class="wx-herolbl u-own">${avSpan(f.ownerName,f.ownerAvatar)}<b>${esc(f.ownerName)}</b>さんの目標</div>
+        <h3 class="wx-goal">${esc(f.text)}</h3>
+        <div class="wx-date${prep?' u-pd':''}">${prep?maruHtml(f)+'アプリが用意したカード':`${leftText(f.due)} · ${h?'辛口でどうぞ':lg?'今日やった！応援して':'応援して'}`}</div>
+      </div>
+      ${lg?`<div class="glass u-log">今日やった：「${esc(f.lastLog.text)}」${num(f.lastLog.streak)>1?`（${num(f.lastLog.streak)}日連続）`:''}</div>`:''}
+      <div class="glass u-list${h?' u-red':''}"><b>${h?'辛口のひとことをえらぶ':'応援のことばをえらぶ'}</b>
+        ${(h?HARSH_QUICK:lg?LOG_QUICK:QUICK).map(q=>uRow(q)).join('')}
+        ${prep?'':`<input id="cheer-${k}" maxlength="60" placeholder="${h?'自分のことばで書く（暴言はNG）':'自分のことばで書く'}" autocomplete="off">`}
+      </div>
       <p class="err" role="status"></p>
-      <div class="stamp">${h?'送信済':'応援済'}</div>`},
-    endHtml:()=>`<b>ぜんぶ応援しました</b><span>あなたの応援がみんなに届きました</span><button class="btn sun" id="again">もう一度よみこむ</button>`,
-    onEnd:s=>{const a=s.querySelector('#again');if(a)a.onclick=()=>renderFeed()}});
-  d.stage.addEventListener('click',e=>{
-    if(e.target.closest('[data-report]')){const f=items[d.i];if(f)openReportSheet({type:'goal',goalId:f.id,targetUid:f.ownerUid,name:f.ownerName,text:f.text,after:()=>renderFeed()});return}
-    const top=d.stage.querySelector('.top');if(!top)return;
+      <button type="button" class="wx-btn u-cta" data-send disabled>${prep?'応援する':h?'辛口を送る':'応援を送る'}</button>
+      ${prep?'<button type="button" class="linkbtn u-skip" data-skip>送らずにつぎへ</button>':''}
+      <div class="stamp">${prep?'ナイス！':h?'送信済':'応援済'}</div>
+      <p class="u-foot">${k+1} / ${items.length}</p>
+    </article>`;
+    if(small)small.textContent=leftLabel();
+  }
+  host.addEventListener('click',e=>{
+    const top=cardTop(); if(!top) return; const f=items[d.i]; if(!f) return;
+    const m=e.target.closest('[data-maru]'); if(m){toggleMaru(m);return}
+    if(e.target.closest('[data-report]')){openReportSheet({type:'goal',goalId:f.id,targetUid:f.ownerUid,name:f.ownerName,text:f.text,after:()=>renderFeed()});return}
     const inp=top.querySelector('input'),send=top.querySelector('[data-send]'),err=top.querySelector('.err');
-    const chip=e.target.closest('.chip');
-    if(chip){top.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===chip));inp.value=chip.textContent;send.disabled=false;err.textContent='';return}
+    const row=e.target.closest('.u-row');
+    if(row){top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x===row));if(inp)inp.value=row.dataset.v;send.disabled=false;err.textContent='';return}
+    if(f.kind==='prep'){ // 用意したカード：印を出して次へ進むだけ（送信・保存・件数なし）
+      if(e.target.closest('[data-skip]')){d.fly(1);return}
+      if(e.target.closest('[data-send]')){top.querySelectorAll('button').forEach(x=>x.disabled=true);top.querySelector('.stamp').classList.add('on');setTimeout(()=>{if(top.isConnected)d.fly(1)},550)}
+      return;
+    }
     if(e.target.closest('[data-send]')) submit(top,inp,err);
   });
-  d.stage.addEventListener('input',e=>{const top=d.stage.querySelector('.top');if(!top)return;top.querySelector('[data-send]').disabled=!e.target.value.trim();top.querySelector('.err').textContent='';top.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.textContent===e.target.value))});
-  d.stage.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const top=d.stage.querySelector('.top');submit(top,e.target,top.querySelector('.err'))}});
-  if(small)small.textContent=leftLabel();
+  host.addEventListener('input',e=>{const top=cardTop();if(!top||e.target.tagName!=='INPUT')return;top.querySelector('[data-send]').disabled=!e.target.value.trim();top.querySelector('.err').textContent='';top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===e.target.value))});
+  host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const top=cardTop();submit(top,e.target,top.querySelector('.err'))}});
+  draw();
   async function submit(top,inp,err){
     const v=inp.value.trim(); if(!v)return;
     const f=items[d.i]; if(!f)return;
@@ -955,61 +1334,73 @@ async function renderFeed(){
 }
 
 /* ---------- new goal ---------- */
+// RT-021 B：3つの質問を1画面ずつ（どんな目標？ → いつまで？ → どんな声がほしい？）。もどっても入れた内容は残る
 function openNew(tplIdx){
-  layer.innerHTML=`<div class="scrim" id="scrim"><form class="sheet" id="nf" aria-labelledby="nf-h">
-    <h2 id="nf-h">新しい目標カード</h2>
-    <div class="field"><span>見本（押すと下に入ります）</span></div>
-    <div class="tpl-row" id="nf-tpl">${GOAL_TEMPLATES.map((_,i)=>tplBtn(i,false)).join('')}</div>
-    <label class="field"><span>目標</span><textarea id="goal-text" rows="2" maxlength="50" placeholder="例：3か月で5kg痩せる" required></textarea></label>
-    <label class="field"><span>期限（任意）</span><input type="date" id="goal-due" value="${plusDays(30)}" min="${plusDays(1)}"></label>
-    <label class="agree" for="goal-nodue"><input type="checkbox" id="goal-nodue"> 期限なしで続ける</label>
-    <div class="field"><span>プラン（両方えらべます）</span></div>
-    <div class="plans">
-      <label class="plan c" for="plan-cheer"><input type="checkbox" id="plan-cheer" checked><span class="tick">${ICON.check}</span><b>応援プラン</b><small>公開すると、ほかの人から応援コメントが届く。</small></label>
-      <label class="plan h" for="plan-harsh"><input type="checkbox" id="plan-harsh"><span class="tick">${ICON.check}</span><b>逆境プラン</b><small>辛口コメントが届く。ロック付きで、見るかは自分次第。</small></label>
-    </div>
-    <label class="agree" for="goal-public"><input type="checkbox" id="goal-public"> みんなに公開する（あとからでも公開できます）</label>
-    <p class="err" id="nf-err" role="status"></p>
-    <div class="sheet-actions"><button type="button" class="btn" id="nf-cancel">やめる</button><button class="btn primary" id="nf-go">作る</button></div>
-  </form></div>`;
-  const close=()=>layer.innerHTML='';
-  document.getElementById('nf-cancel').onclick=close;
-  document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+  const v={text:'',due:plusDays(30),noDue:false,c:true,h:false,pub:false,tpl:null}; let n=0;
+  const PRESET=[[7,'1週間'],[30,'1か月'],[90,'3か月']];
   // 見本を押すと 目標・期限・プラン が入るだけ（公開はしない）
-  const useTpl=i=>{
-    const t=GOAL_TEMPLATES[i]; if(!t) return;
-    document.getElementById('goal-text').value=tplText(t);
-    document.getElementById('goal-due').value=plusDays(t.days);
-    document.getElementById('goal-nodue').checked=false;document.getElementById('goal-due').disabled=false;
-    document.getElementById('plan-cheer').checked=!!t.cheer;
-    document.getElementById('plan-harsh').checked=!!t.harsh;
-    document.getElementById('nf-err').textContent='';
-    document.querySelectorAll('#nf-tpl [data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tpl===i)));
-  };
-  document.querySelectorAll('#nf-tpl [data-tpl]').forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>useTpl(+b.dataset.tpl)});
-  const noDueCb=document.getElementById('goal-nodue');
-  noDueCb.onchange=()=>{document.getElementById('goal-due').disabled=noDueCb.checked};
+  const useTpl=i=>{const t=GOAL_TEMPLATES[i]; if(!t) return; v.text=tplText(t); v.due=plusDays(t.days); v.noDue=false; v.c=!!t.cheer; v.h=!!t.harsh; v.tpl=i;};
   if(Number.isInteger(tplIdx)) useTpl(tplIdx);
-  else setTimeout(()=>document.getElementById('goal-text').focus(),50);
-  document.getElementById('nf').onsubmit=e=>{
-    e.preventDefault();
-    const text=document.getElementById('goal-text').value.trim();
-    const noDue=document.getElementById('goal-nodue').checked;
-    const due=noDue?'':document.getElementById('goal-due').value;
-    const c=document.getElementById('plan-cheer').checked,h=document.getElementById('plan-harsh').checked;
-    const err=document.getElementById('nf-err');
-    if(!text){err.textContent='目標を書いてください';return}
-    if(hasBad(text)){err.textContent='不適切な表現が含まれています。書き直してください';return}
-    if(!c&&!h){err.textContent='プランを1つ以上えらんでください';return}
+  const close=()=>layer.innerHTML='';
+  const steps=[
+    ()=>`<h2 id="nf-h">どんな目標？</h2><p class="u-sub">短いことばで書きましょう</p>
+      <textarea id="goal-text" rows="2" maxlength="50" placeholder="例：3か月で5kg痩せる">${esc(v.text)}</textarea>
+      <p class="u-sub" style="margin:18px 0 0">見本から選ぶこともできます</p>
+      <div class="u-chips" id="nf-tpl">${GOAL_TEMPLATES.map((t,i)=>`<button type="button" data-tpl="${i}" aria-pressed="${v.tpl===i}">${esc(tplText(t))}</button>`).join('')}</div>`,
+    ()=>`<h2 id="nf-h">いつまで？</h2><p class="u-sub">まよったら1か月で大丈夫です</p>
+      <div class="u-opt">${PRESET.map(([d,l])=>uRow(l,!v.noDue&&v.due===plusDays(d),jpDate(plusDays(d)))).join('')}${uRow('期限なし',v.noDue,'ずっと続ける')}</div>
+      <p class="u-sub" style="margin:18px 0 8px">日にちで決める</p><input class="u-in" type="date" id="goal-due" value="${v.noDue?plusDays(30):v.due}" min="${plusDays(1)}" aria-label="期限の日にち">`,
+    ()=>`<h2 id="nf-h">どんな声がほしい？</h2><p class="u-sub">両方えらべます</p>
+      <div class="u-opt">${uRow('応援',v.c,'はげましのことばが届く')}${uRow('辛口',v.h,'きびしいことば。ロック付きで、見るかは自分で決める')}</div>
+      <div class="u-opt" style="margin-top:14px">${uRow('みんなに公開する',v.pub,'公開すると、ほかの人から届きます。あとからでも公開できます')}</div>`
+  ];
+  const draw=()=>{
+    layer.innerHTML=`<div class="scrim" id="scrim"><form class="sheet uni-sheet u-step" id="nf" aria-labelledby="nf-h" novalidate>
+      <div class="u-sh"><button type="button" class="wx-menu u-prev" id="nf-prev" aria-label="もどる"${n?'':' style="visibility:hidden"'}>${CHEV_SVG}</button><div class="wx-dots" aria-label="${n+1} / 3">${[0,1,2].map(k=>`<i class="${k===n?'on':''}"></i>`).join('')}</div><button type="button" class="wx-menu" id="nf-cancel" aria-label="やめる">✕</button></div>
+      <div class="u-body">${steps[n]()}</div>
+      <p class="err" id="nf-err" role="status"></p>
+      <button class="wx-btn u-cta" id="nf-go">${n<2?'つぎへ':'この目標を作る'}</button>
+    </form></div>`;
+    const err=document.getElementById('nf-err'), ta=document.getElementById('goal-text'), due=document.getElementById('goal-due');
+    document.getElementById('nf-cancel').onclick=close;
+    document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+    document.getElementById('nf-prev').onclick=()=>{if(n>0){n--;draw()}};
+    if(ta){
+      ta.oninput=()=>{v.text=ta.value;v.tpl=null;layer.querySelectorAll('[data-tpl]').forEach(x=>x.setAttribute('aria-pressed','false'));err.textContent=''};
+      if(!v.text) setTimeout(()=>ta.focus(),50);
+    }
+    layer.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{useTpl(+b.dataset.tpl);ta.value=v.text;layer.querySelectorAll('[data-tpl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));err.textContent=''});
+    if(due) due.onchange=()=>{if(due.value){v.due=due.value;v.noDue=false;draw()}};
+    layer.querySelectorAll('.u-opt .u-row').forEach((b,k)=>b.onclick=()=>{
+      if(n===1){ if(k<PRESET.length){v.due=plusDays(PRESET[k][0]);v.noDue=false} else v.noDue=true; }
+      else { const q=['c','h','pub'][k]; v[q]=!v[q]; }
+      draw();
+    });
+    document.getElementById('nf').onsubmit=e=>{
+      e.preventDefault();
+      if(n===0){
+        v.text=ta.value.trim();
+        if(!v.text){err.textContent='目標を書いてください';return}
+        if(hasBad(v.text)){err.textContent='不適切な表現が含まれています。書き直してください';return}
+      }
+      if(n===1&&!v.noDue&&!(v.due&&v.due>=plusDays(1))){err.textContent='明日より後の日にちをえらんでください';return}
+      if(n<2){n++;draw();return}
+      if(!v.c&&!v.h){err.textContent='応援か辛口を1つ以上えらんでください';return}
+      create();
+    };
+  };
+  const create=()=>{
+    const text=v.text, due=v.noDue?'':v.due, c=v.c, h=v.h;
     // 5分後に運営の自動カード（一般的な名前・1日で消える）が2件ずつ届く（applyAutoComments）
     const g={id:'g'+now()+Math.random().toString(36).slice(2,7),text,due:due||'',noDue:!due,cheerOn:c,harshOn:h,unlocked:false,fire:0,cheers:[],harsh:[],pending:0,created:now(),autoAt:now()+AUTO_DELAY};
-    const pub=document.getElementById('goal-public').checked;
+    const pub=v.pub;
     S.goals.push(g);notify('goal',`「${short(text)}」を目標に設定しました`);save();close();
     setTimeout(applyAutoComments,AUTO_DELAY+1000);
     // RT-014 B：既定は非公開（記録だけ）。公開は任意（作成時のチェック or 詳細の「みんなに公開する」）
     if(pub) publishNewGoal(g);
     else { go('detail',{id:g.id,tab:g.cheerOn?'cheer':'harsh'}); toastMsg('目標を作りました（非公開）。公開はいつでもできます'); }
   };
+  draw();
 }
 
 /* ---------- 目標を公開（みんなのフィードへ） ---------- */
@@ -1187,13 +1578,13 @@ function showAuth(mode){
   const ab=document.getElementById('acctBtn'); if(ab) ab.hidden=true;
   const bb=document.getElementById('bellBtn'); if(bb) bb.hidden=true;
   layer.innerHTML=`<div class="auth"><form class="auth-box" id="af" novalidate>
-    <div class="brand"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><h2>rooter</h2><p class="sub">自分の目標に毎日応援が届く</p></div>
+    <div class="brand"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><h2>つながる目標</h2><p class="sub">自分の目標に毎日応援が届く</p></div>
     <div class="auth-tabs" role="tablist">
       <button type="button" role="tab" aria-selected="${isLogin}" data-m="login">ログイン</button>
       <button type="button" role="tab" aria-selected="${!isLogin}" data-m="signup">新規登録</button>
     </div>
     <label class="field"><span>メールアドレス</span><input type="email" id="a-email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
-    <label class="field"><span>パスワード（6文字以上）</span><input type="password" id="a-pw" autocomplete="${isLogin?'current-password':'new-password'}" placeholder="••••••"></label>
+    <label class="field"><span>${isLogin?'パスワード':'パスワード（6文字以上）'}</span><input type="password" id="a-pw" autocomplete="${isLogin?'current-password':'new-password'}" placeholder="••••••"></label>
     <p class="err" id="a-err" role="status"></p>
     <button class="btn primary block" id="a-go" type="submit">${isLogin?'ログイン':'新規登録'}</button>
     <p class="auth-switch">${isLogin?'アカウントがない方は':'登録済みの方は'} <button type="button" class="link" data-m="${isLogin?'signup':'login'}">${isLogin?'新規登録する':'ログインする'}</button></p>
@@ -1208,6 +1599,9 @@ function showAuth(mode){
     err.textContent='';
     if(!email||!pw){err.textContent='メールとパスワードを入力してください';return}
     if(pw.length<6){err.textContent='パスワードは6文字以上にしてください';return}
+    // 新規登録は半角の英数字・記号のメールだけ（絵文字・全角は形式エラー。B2-20261220-01）。
+    // ログインは前からの人を締め出さないよう、ここでは止めずにサーバーの判定に任せる
+    if(!isLogin&&!/^[\x21-\x3F\x41-\x7E]+@[\x21-\x3F\x41-\x7E]+\.[\x21-\x3F\x41-\x7E]+$/.test(email)){err.textContent='メールアドレスの形式が正しくありません';return}
     if(!window.__auth){err.textContent='準備中です。少し待ってからお試しください';return}
     go.disabled=true; go.textContent='処理中…';
     try{
@@ -1291,7 +1685,7 @@ function openAccount(){
     ${(()=>{const fs=S?Object.entries(S.friends||{}):[];return `<div class="field"><span>友達（${fs.length}人）</span>${fs.length?`<div class="blocklist">${fs.map(([u,f])=>`<div class="blockrow"><button type="button" class="frow" data-friend="${esc(u)}">${avSpan(f.n,f.a)}<span>${esc(f.n)}</span><small>見る ›</small></button><button type="button" data-unfriend="${esc(u)}">解除</button></div>`).join('')}</div>`:'<p class="nempty" style="text-align:left;padding:4px 0 10px">応援してくれた人の応援カードから「フォロー」できます</p>'}</div>`})()}
     ${(()=>{const ks=S?Object.keys(S.blocked||{}):[];return ks.length?`<div class="field"><span>ブロック中のユーザー</span><div class="blocklist">${ks.map(u=>`<div class="blockrow"><span>${esc(S.blocked[u]||'ユーザー')}</span><button type="button" data-unblock="${esc(u)}">解除</button></div>`).join('')}</div></div>`:''})()}
     <div class="sheet-actions"><button class="btn" id="ac-logout">ログアウト</button><button class="btn primary" id="ac-save">保存して閉じる</button></div>
-    <p style="text-align:center;margin:18px 0 0"><button type="button" id="ac-delete" style="background:none;border:0;color:#c0392b;font-size:13px;text-decoration:underline;padding:6px">${SHOW_DELETE?'アカウントを削除する':'アカウントの削除を依頼する'}</button></p>
+    <p style="text-align:center;margin:18px 0 0"><button type="button" id="ac-delete" style="background:none;border:0;color:#FF9BA6;font-size:13px;text-decoration:underline;padding:6px">${SHOW_DELETE?'アカウントを削除する':'アカウントの削除を依頼する'}</button></p>
   </div></div>`;
   const close=()=>layer.innerHTML='';
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
@@ -1326,7 +1720,7 @@ const SHOW_DELETE=false;
 const DELETE_REQUEST_TO='test@example.invalid'; // ポリシー11章のお問い合わせ先と同じ
 const POLICY_URL='https://is-inn.github.io/privacy-policy/mokuhyou-comment/privacy/';
 function openDeleteRequest(){
-  const subject='【rooter】アカウント削除の依頼';
+  const subject='【つながる目標】アカウント削除の依頼';
   const body=`アカウントの削除を依頼します。\n\nログイン中のメールアドレス：${acctEmail||''}\n\n（このまま送信してください。運営が確認のうえ、目標・応援・プロフィール・ログイン用アカウントを削除し、メールでお知らせします）`;
   const href=`mailto:${DELETE_REQUEST_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
@@ -1339,7 +1733,7 @@ function openDeleteRequest(){
       <li>ログイン用のアカウント（${esc(acctEmail)}）</li>
     </ul>
     <p class="lead">メールが開かないときは <b style="color:var(--ink)">${esc(DELETE_REQUEST_TO)}</b> まで、ログイン中のメールアドレスを書いてお送りください。<br><a href="${POLICY_URL}">プライバシーポリシー（7. データの削除）</a></p>
-    <div class="sheet-actions"><button class="btn" id="dr-cancel">やめる</button><a class="btn primary" id="dr-go" href="${href}" style="background:#c0392b;border-color:#c0392b;text-align:center;text-decoration:none">メールで削除を依頼する</a></div>
+    <div class="sheet-actions"><button class="btn" id="dr-cancel">やめる</button><a class="btn primary" id="dr-go" href="${href}" style="background:#c0392b;border-color:#c0392b;color:#fff;text-align:center;text-decoration:none">メールで削除を依頼する</a></div>
   </div></div>`;
   document.getElementById('dr-cancel').onclick=()=>openAccount();
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')openAccount()};
@@ -1358,8 +1752,8 @@ function openDeleteAccount(){
       <li>ログイン用のアカウント（${esc(acctEmail)}）</li>
     </ul>
     <label class="field"><span>確認のため、パスワードを入力してください</span><input id="del-pw" type="password" autocomplete="current-password" placeholder="パスワード"></label>
-    <p class="lead" id="del-msg" style="color:#c0392b;min-height:1em"></p>
-    <div class="sheet-actions"><button class="btn" id="del-cancel">やめる</button><button class="btn primary" id="del-go" style="background:#c0392b;border-color:#c0392b">削除する</button></div>
+    <p class="lead" id="del-msg" style="color:#FF9BA6;min-height:1em"></p>
+    <div class="sheet-actions"><button class="btn" id="del-cancel">やめる</button><button class="btn primary" id="del-go" style="background:#c0392b;border-color:#c0392b;color:#fff">削除する</button></div>
   </div></div>`;
   const msg=t=>{ const m=document.getElementById('del-msg'); if(m) m.textContent=t; };
   document.getElementById('del-cancel').onclick=()=>openAccount();
@@ -1504,7 +1898,7 @@ async function answerFollow(id,ok){
 // 応援カードのフォローボタン（応援してくれた人だけ。辛口カードには出さない）
 function followBtnHtml(c){
   const me=window.__uid&&window.__uid();
-  if(!c.uid||c.uid===me||S.blocked[c.uid]) return '';
+  if(!c.uid||c.uid===me||S.blocked[c.uid]||isPrepared(c)) return ''; // RT-018 アプリが用意したカードは相手がいないので申請を出さない
   if(S.friends[c.uid]) return '<button type="button" class="minibtn" disabled>友達</button>';
   if(S.follows[c.uid]==='pending') return '<button type="button" class="minibtn" disabled>申請中</button>';
   return '<button type="button" class="minibtn pri" data-follow>フォロー</button>';
@@ -1521,10 +1915,10 @@ async function requestFollow(c,btn){
 
 /* ---------- 1日の送信数・自動コメント・公開プロフィール ---------- */
 const DAILY_MAX=30, SLOTS=3, AUTO_DELAY=5*60e3;
-// RT-007（11/30 本人決定）：運営カードの送り手は運営と分かる名前（ルーター応援隊など）を使わず、一般的な名前からランダム。1日で消す
-const AUTO_NAMES=['ケンジ','ゆうき','さき','はると','まい','たくや','みさき','しょう','あおい','りく','なつみ','だいち'];
+// RT-018（12/14 本人決定）：応援の送り手は食べ物・物の名前90個からランダム、辛口は「運営」。1日で消す。functions/operator-cards.js の名前と同じ
+const AUTO_NAMES=['おにぎり','たまごやき','からあげ','みそしる','とんかつ','てんぷら','うどん','そば','ラーメン','ぎょうざ','チャーハン','カレーライス','オムライス','ハンバーグ','ナポリタン','グラタン','コロッケ','エビフライ','やきそば','おこのみやき','たこやき','おでん','ちくわ','とうふ','なっとう','のりまき','いなりずし','メロンパン','クロワッサン','しょくパン','あんパン','ホットケーキ','ドーナツ','プリン','シュークリーム','ショートケーキ','どらやき','たいやき','だいふく','おだんご','ようかん','せんべい','ポップコーン','かきごおり','ソフトクリーム','バナナ','パイナップル','スイカ','ぶどう','キウイ','にんじん','ブロッコリー','かぼちゃ','とうもろこし','さつまいも','トマト','えんぴつ','けしゴム','ノート','ふでばこ','じょうぎ','はさみ','ふせん','しおり','ランドセル','とけい','めざましどけい','でんきゅう','かいちゅうでんとう','かさ','ながぐつ','てぶくろ','マフラー','ぼうし','スニーカー','リュックサック','すいとう','マグカップ','やかん','フライパン','まくら','もうふ','クッション','ソファ','えんとつ','じてんしゃ','かみひこうき','けんだま','つみき','たいこ'];
 const autoName=()=>AUTO_NAMES[Math.floor(Math.random()*AUTO_NAMES.length)];
-const AUTO_CHEER={get n(){return autoName();},c:'#2D55F0'}, AUTO_HARSH={get n(){return autoName();}};
+const AUTO_CHEER={get n(){return autoName();},c:'#2D55F0'}, AUTO_HARSH={n:'運営'};
 const AUTO_TTL=24*60*60e3;
 const HARSH_QUICK=['口だけで終わるなよ','結果で見せてみろ','どうせ三日坊主？','本気なら続けてみな'];
 const harshList=g=>[...(g.harsh||[]),...(g.harshRemote||[])];
@@ -1574,7 +1968,7 @@ function doLog(g,text,opt={}){
   if(g.published&&window.__goalLog) window.__goalLog(g.id,{...entry,streak:st,count:g.logs.length}).catch(e=>console.warn('log sync failed',e));
   setTimeout(applyAutoComments,LOG_DELAY+1000);
   const msg=st>1?`${st}日連続！応援がとどきます`:'記録しました。応援がとどきます';
-  if(opt.undo) toastMsg(msg,{label:'取り消す',onClick:()=>{undoLog(g);if(route.name==='home')renderHome();else if(route.name==='detail')renderDetail();}});
+  if(opt.undo) toastMsg(msg,{label:'取り消す',onClick:()=>{undoLog(g);if(route.name==='home')renderHome();else rerenderGoal();}});
   else toastMsg(msg);
   // 節目（3・7・14・30日）を先に。節目を出した日は通知のお願いは出さない（重ねない）
   if(!showMilestone(g,st)) setTimeout(maybeAskPush,1500);
@@ -1667,7 +2061,8 @@ function applyAutoComments(){
     if(!g.autoAt||g.autoDone||now()<g.autoAt) return;
     g.autoDone=true;
     if(g.cheerOn){
-      g.autoCheers=[...[0,1].map(i=>({n:AUTO_CHEER.n,c:AUTO_CHEER.c,t:fill(CHEERS[(i*3+Math.floor(Math.random()*8))%8],g.text),at:g.autoAt+i*1000,auto:true})),...(g.autoCheers||[])];
+      const n0=autoName(); let n1=autoName(); while(n1===n0) n1=autoName();
+      g.autoCheers=[...[0,1].map(i=>({n:[n0,n1][i],c:AUTO_CHEER.c,t:fill(CHEERS[(i*3+Math.floor(Math.random()*8))%8],g.text),at:g.autoAt+i*1000,auto:true})),...(g.autoCheers||[])];
       g.cheers=[...g.autoCheers,...g.cheers.filter(c=>!c.auto)]; cheers+=2;
     }
     if(g.harshOn){
@@ -1676,7 +2071,7 @@ function applyAutoComments(){
   });
   if(cheers||harsh){
     notify('cheers',[cheers&&`応援が${cheers}件`,harsh&&`辛口が${harsh}件`].filter(Boolean).join('、')+'届きました');
-    if(route.name==='home') renderHome(); else if(route.name==='detail') renderDetail();
+    if(route.name==='home') renderHome(); else rerenderGoal();
   }
 }
 // 友達に見せる情報（名前・写真・連続日数・送った数・達成数）
@@ -1714,7 +2109,7 @@ async function renderFriend(){
       <div class="gcard" style="cursor:default"><h3>${esc(g.text)}</h3>
         <span class="gmeta"><span class="pill">${leftText(g.due)}</span>${g.lastLog&&g.lastLog.day===dayKey(now())?`<span class="pill logged">${ICON.check} 今日やった${num(g.lastLog.streak)>1?` · ${num(g.lastLog.streak)}日連続`:''}</span>`:''}</span>
         ${g.lastLog&&g.lastLog.day===dayKey(now())?`<p class="feedlog" style="margin:8px 0 0">「${esc(g.lastLog.text)}」</p>`:''}
-        <span class="gmeta" style="margin-top:8px">${btn(g,'like','♥ いいね')}${btn(g,'cheer','応援を送る')}${g.harshOn?btn(g,'harsh','辛口を送る'):''}</span>
+        <span class="gmeta" style="margin-top:8px">${btn(g,'like','♥ いいね')}${g.cheerOn!==false?btn(g,'cheer','応援を送る'):''}${g.harshOn?btn(g,'harsh','辛口を送る'):''}</span>
       </div>`).join(''):'<div class="empty">いま公開中の目標はありません</div>'}</div>
     ${achieved.length?`<div class="sec-h"><h2>達成した目標</h2><small>${achieved.length}個</small></div><div class="glist">${achieved.map(g=>`<div class="gcard" style="cursor:default"><h3>${esc(g.text)}</h3><span class="gmeta"><span class="pill done">${ICON.check} 達成</span></span></div>`).join('')}</div>`:''}`;
   view.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
@@ -1722,6 +2117,7 @@ async function renderFriend(){
     if(dailyLeft()<=0){ toastMsg(`今日の${DAILY_MAX}件をすべて送りました`); return; }
     const kind=b.dataset.act;
     if(kind==='like') sendToFriend(g,uid,'like','');
+    else if(kind==='cheer'&&g.cheerOn===false) return; // RT-022：応援OFF の目標には毎日の応援も出さない（ボタンを隠すのと同じ。ルールで止めるのは 1.4.8 が行きわたってから）
     else openFriendMsg(g,uid,kind);
   });
 }
@@ -1783,7 +2179,7 @@ function openAchieve(g){
     g.achieved=now(); notify('achieved',`「${short(g.text)}」を達成しました。おめでとうございます！`); save(); publishProfile();
     if(g.published) window.__goalAchieved(g.id).catch(e=>console.warn('achieve sync failed',e));
     Object.keys(S.friends||{}).filter(u=>!S.blocked[u]).forEach(u=>sendInbox(u,{type:'achieved',text:`${S.name}さんが目標「${short(g.text)}」を達成しました！`}).catch(()=>{}));
-    renderDetail(); toastMsg('目標達成、おめでとうございます！');
+    render(); toastMsg('目標達成、おめでとうございます！');
     maybeInvitePrompt();
   }});
 }
@@ -1792,11 +2188,15 @@ function openGoalMenu(g){
   layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:420px">
     <h2>目標のメニュー</h2>
     <p class="lead" style="margin:0 0 18px">${esc(g.text)}</p>
+    ${g.achieved||g.sample?'':`<button class="btn sun block" id="gm-ach" style="margin-bottom:10px">${ICON.check} 目標を達成した</button>`}
+    ${g.published||g.sample||g.achieved?'':`<button class="btn block" id="gm-pub" style="margin-bottom:10px">みんなに公開する</button>`}
     <div class="sheet-actions"><button class="btn" id="gm-close">閉じる</button><button class="btn danger" id="gm-del">目標を削除</button></div>
   </div></div>`;
   const close=()=>layer.innerHTML='';
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
   document.getElementById('gm-close').onclick=close;
+  const gmA=document.getElementById('gm-ach'); if(gmA) gmA.onclick=()=>{close();openAchieve(g)};
+  const gmP=document.getElementById('gm-pub'); if(gmP) gmP.onclick=()=>{close();confirmSheet({title:'みんなに公開しますか？',body:`「${esc(g.text)}」がみんなのフィードに出て、ほかの人から応援が届くようになります。名前と写真も一緒に表示されます。`,ok:'公開する',onOk:()=>publishNewGoal(g)});};
   document.getElementById('gm-del').onclick=()=>confirmSheet({title:'本当に削除しますか？',body:'この目標と、届いた応援・辛口コメントがすべて消えます。元に戻せません。',ok:'削除する',danger:true,onOk:async()=>{
     S.goals=S.goals.filter(x=>x.id!==g.id); save();
     if(g.published) window.__goalDelete(g.id).catch(e=>console.warn('goal delete failed',e));
@@ -1825,7 +2225,7 @@ async function bootWithUser(uid,email){
   if(!S.givenH||typeof S.givenH!=='object') S.givenH={}; // みんなを応援で辛口を送った目標ID
   if(!S.givenLog||typeof S.givenLog!=='object') S.givenLog={}; // 「今日やった」への応援を送った日 {goalId:日付}
   applyAutoComments(); publishProfile();
-  if(authEvent==='signup') notify('welcome','アカウント登録が完了しました。rooterへようこそ！');
+  if(authEvent==='signup') notify('welcome','アカウント登録が完了しました。つながる目標へようこそ！');
   else if(authEvent==='login') notify('login','ログインしました');
   authEvent='';
   checkDeadlines();
@@ -1848,6 +2248,7 @@ window.__app={
 };
 // Firebase の認証状態が判明するまでは読み込み中を表示
 layer.innerHTML=`<div class="auth"><div class="auth-box" style="align-items:center"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><p class="sub">読み込み中…</p></div></div>`;
+
 </script>
 
 <script>
@@ -1893,7 +2294,8 @@ layer.innerHTML=`<div class="auth"><div class="auth-box" style="align-items:cent
     setTimeout(() => { if (u) window.__app && window.__app.onLogin(u.uid, u.email); else window.__app && window.__app.onShowAuth(); }, 0);
     return { user: u };
   };
-  const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e || "");
+  // 英数字と記号（半角）だけを通す。絵文字・全角はここで形式エラーにする（B2-20261216-03）
+  const emailOk = (e) => /^[\x21-\x3F\x41-\x7E]+@[\x21-\x3F\x41-\x7E]+\.[\x21-\x3F\x41-\x7E]+$/.test(e || "");
 
   window.__auth = {
     login: (email, pw) => {
