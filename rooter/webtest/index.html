@@ -27,6 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.auth .btn.primary:focus-visible{outline-color:var(--ink);outline-offset:3px}
 .app{max-width:460px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 110px}
 h1,h2,h3{text-wrap:balance;margin:0}
 .display{font-family:var(--f-display);font-weight:400;letter-spacing:.01em}
@@ -377,7 +378,7 @@ body.home-wx .fab{background:rgba(255,255,255,.92);color:#1C64D8;border:1px soli
 .wx-menu svg{width:20px;height:20px}
 /* ② メイン目標（中央・左右切替） */
 .wx-hero{position:relative;text-align:center;padding:10px 2px 6px;margin-bottom:16px}
-.wx-heromenu{position:absolute;top:0;right:2px}
+.wx-heromenu{position:absolute;top:0;right:2px;z-index:2}
 .wx-herolbl{font-size:14px;font-weight:700;opacity:.9;margin-bottom:4px}
 .wx-titlerow{position:relative;padding:0 46px;min-height:52px;display:flex;align-items:center;justify-content:center}
 .wx-goal{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.24;letter-spacing:.01em;margin:0 0 10px;text-shadow:0 2px 16px rgba(8,20,45,.35);word-break:break-word}
@@ -1561,11 +1562,12 @@ function openReportSheet(ctx){
 }
 
 /* ---------- auth & boot ---------- */
-function authErr(e){
+function authErr(e,isLogin){
   const c=(e&&e.code)||'';
   if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')) return 'メールまたはパスワードが違います';
   if(c.includes('email-already-in-use')) return 'このメールは登録済みです。「ログイン」からお進みください';
-  if(c.includes('invalid-email')) return 'メールアドレスの形式が正しくありません';
+  // ログインは前からの人を締め出さないため、形式がおかしいメールでも認証エラー扱いにする（B2-20261220-02）。新規登録のときだけ形式エラーを出す
+  if(c.includes('invalid-email')) return isLogin ? 'メールまたはパスワードが違います' : 'メールアドレスの形式が正しくありません';
   if(c.includes('weak-password')||c.includes('Password should be')) return 'パスワードは6文字以上にしてください';
   if(c.includes('network')) return 'ネットワークに接続できません。通信環境をご確認ください';
   if(c.includes('too-many-requests')) return '試行が多すぎます。しばらくしてからお試しください';
@@ -1611,7 +1613,7 @@ function showAuth(mode){
       // 成功すると onAuthStateChanged が発火し bootWithUser が走る
     }catch(ex){
       authEvent='';
-      err.textContent=authErr(ex);
+      err.textContent=authErr(ex,isLogin);
       go.disabled=false; go.textContent=isLogin?'ログイン':'新規登録';
     }
   };
