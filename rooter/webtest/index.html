@@ -318,6 +318,7 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} /* RT-0
 .pf-av svg{width:48px;height:48px}
 .pf-av input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .pf-head small{font-size:12px;color:var(--blue);font-weight:700}
+.pf-rm{background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;text-decoration:underline;padding:2px 6px;cursor:pointer}
 .pf-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .pf-stat{background:var(--surface);border:2px solid var(--edge);border-radius:16px;box-shadow:0 3px 0 var(--shadow);padding:12px;text-align:center}
 .pf-stat span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
@@ -1427,6 +1428,15 @@ async function publishNewGoal(g){
   if(okb){ okb.hidden=false; okb.focus(); okb.onclick=()=>{ layer.innerHTML=''; go('detail',{id:g.id,tab:g.cheerOn?'cheer':'harsh'}); }; }
 }
 
+/* ---------- 公開を取り消す（非公開に戻す） ---------- */
+async function unpublishGoal(g){
+  if(g.published&&window.__goalDelete){ try{ await window.__goalDelete(g.id); }catch(e){ console.warn('unpublish sync failed',e); } }
+  g.published=false;
+  g.cheers=[]; g.harsh=[]; g.harshRemote=[]; g.autoCheers=[];
+  g.cheersSeen=0; g.cheersSeenIds=[]; g.harshSeen=0; g.harshSeenIds=[];
+  save(); render(); toastMsg('非公開に戻しました');
+}
+
 /* ---------- send animation ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function sendAnimation(g){
@@ -1674,8 +1684,9 @@ function openAccount(){
   layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:460px">
     <h2>プロフィール</h2>
     <div class="pf-head">
-      <label class="pf-av" aria-label="プロフィール画像を変更">${avatarHtml()}<input type="file" id="pf-file" accept="image/*"></label>
+      <label class="pf-av" aria-label="プロフィール画像を変更">${avatarHtml()}<input type="file" id="pf-file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
       <small>タップして写真を変更</small>
+      <button type="button" class="pf-rm" id="pf-remove"${S&&S.avatar?'':' hidden'}>写真を削除</button>
     </div>
     <div class="pf-stats">
       <div class="pf-stat"><span>送った応援</span><b>${S?S.sent||0:0}<small>回</small></b></div>
@@ -1692,11 +1703,18 @@ function openAccount(){
   const close=()=>layer.innerHTML='';
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
   layer.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{ if(S){ delete S.blocked[b.dataset.unblock]; save(); } openAccount(); });
+  // 写真のアイコンと「写真を削除」ボタンだけ描き直す（入力中のニックネームは消さない）
+  const redrawPfAv=()=>{ const av=layer.querySelector('.pf-av'); if(av) av.firstChild.outerHTML=avatarHtml(); const rm=document.getElementById('pf-remove'); if(rm) rm.hidden=!(S&&S.avatar); };
   document.getElementById('pf-file').onchange=async e=>{
-    const f=e.target.files&&e.target.files[0]; if(!f||!S) return;
-    try{ S.avatar=await shrinkImage(f); S.avatarS=await smallAvatar(S.avatar); save(); syncAvatar(); renderAcctBtn(); layer.querySelector('.pf-av').firstChild.outerHTML=avatarHtml(); toastMsg('プロフィール画像を変更しました'); }
+    const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f||!S) return; // value を空に戻し、同じ写真の再選択でも反応するようにする
+    // RT セキュリティ 12/23：SVG はスクリプトを含み得るため受け付けない／大きすぎるファイルは断る（案内を出す）
+    if(f.type==='image/svg+xml'||/\.svg$/i.test(f.name)){ toastMsg('SVG画像は使えません。JPEGやPNGを選んでください'); return; }
+    if(f.size>25*1024*1024){ toastMsg('画像が大きすぎます（25MBまで）'); return; }
+    try{ S.avatar=await shrinkImage(f); S.avatarS=await smallAvatar(S.avatar); save(); syncAvatar(); renderAcctBtn(); redrawPfAv(); toastMsg('プロフィール画像を変更しました'); }
     catch(ex){ console.error('avatar failed',ex); toastMsg('画像を読み込めませんでした'); }
   };
+  const pfRemove=document.getElementById('pf-remove');
+  if(pfRemove) pfRemove.onclick=()=>{ if(!S) return; S.avatar=''; S.avatarS=''; save(); syncAvatar(); renderAcctBtn(); redrawPfAv(); toastMsg('写真を削除しました'); };
   document.getElementById('ac-save').onclick=()=>{
     const v=cleanName(document.getElementById('ac-name').value);
     // RT-015 なりすまし名前：運営・公式などを名乗る名前は使えない（サーバーのルールでも拒否）
@@ -2192,6 +2210,7 @@ function openGoalMenu(g){
     <p class="lead" style="margin:0 0 18px">${esc(g.text)}</p>
     ${g.achieved||g.sample?'':`<button class="btn sun block" id="gm-ach" style="margin-bottom:10px">${ICON.check} 目標を達成した</button>`}
     ${g.published||g.sample||g.achieved?'':`<button class="btn block" id="gm-pub" style="margin-bottom:10px">みんなに公開する</button>`}
+    ${g.published&&!g.sample?`<button class="btn block" id="gm-unpub" style="margin-bottom:10px">非公開にする</button>`:''}
     <div class="sheet-actions"><button class="btn" id="gm-close">閉じる</button><button class="btn danger" id="gm-del">目標を削除</button></div>
   </div></div>`;
   const close=()=>layer.innerHTML='';
@@ -2199,6 +2218,7 @@ function openGoalMenu(g){
   document.getElementById('gm-close').onclick=close;
   const gmA=document.getElementById('gm-ach'); if(gmA) gmA.onclick=()=>{close();openAchieve(g)};
   const gmP=document.getElementById('gm-pub'); if(gmP) gmP.onclick=()=>{close();confirmSheet({title:'みんなに公開しますか？',body:`「${esc(g.text)}」がみんなのフィードに出て、ほかの人から応援が届くようになります。名前と写真も一緒に表示されます。`,ok:'公開する',onOk:()=>publishNewGoal(g)});};
+  const gmU=document.getElementById('gm-unpub'); if(gmU) gmU.onclick=()=>{close();confirmSheet({title:'非公開に戻しますか？',body:`「${esc(g.text)}」をみんなのフィードから取り下げ、自分だけが見られる状態に戻します。これまでに届いた応援・辛口コメントは消えます。目標と記録は手元に残り、いつでもまた公開できます。`,ok:'非公開にする',onOk:()=>unpublishGoal(g)});};
   document.getElementById('gm-del').onclick=()=>confirmSheet({title:'本当に削除しますか？',body:'この目標と、届いた応援・辛口コメントがすべて消えます。元に戻せません。',ok:'削除する',danger:true,onOk:async()=>{
     S.goals=S.goals.filter(x=>x.id!==g.id); save();
     if(g.published) window.__goalDelete(g.id).catch(e=>console.warn('goal delete failed',e));
