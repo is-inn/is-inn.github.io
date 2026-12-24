@@ -504,6 +504,7 @@ body.uni #view .arrows .btn{border-radius:50%;width:42px;height:42px;padding:0}
 .u-row[aria-pressed="true"]{background:rgba(120,190,255,.4)}
 .u-row[aria-pressed="true"] i{background:#fff;color:#1C64D8;border-color:#fff}
 .u-row[aria-pressed="true"] i svg{opacity:1}
+.u-count{display:block;text-align:right;font-size:13px;color:rgba(255,255,255,.75);padding:2px 16px 8px}.u-count.max{color:#ffd166;font-weight:700}
 .u-list input{width:100%;min-height:52px;border:0;border-top:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:16px;padding:10px 16px}
 .u-red{background:linear-gradient(160deg,rgba(60,24,46,.6),rgba(120,40,60,.4))!important;border-color:rgba(255,110,130,.4)!important}
 .u-back{position:absolute;left:2px;top:0}
@@ -1283,7 +1284,7 @@ async function renderFeed(){
       ${lg?`<div class="glass u-log">今日やった：「${esc(f.lastLog.text)}」${num(f.lastLog.streak)>1?`（${num(f.lastLog.streak)}日連続）`:''}</div>`:''}
       <div class="glass u-list${h?' u-red':''}"><b>${h?'辛口のひとことをえらぶ':'応援のことばをえらぶ'}</b>
         ${(h?HARSH_QUICK:lg?LOG_QUICK:QUICK).map(q=>uRow(q)).join('')}
-        ${prep?'':`<input id="cheer-${k}" maxlength="60" placeholder="${h?'自分のことばで書く（暴言はNG）':'自分のことばで書く'}" autocomplete="off">`}
+        ${prep?'':`<input id="cheer-${k}" maxlength="60" placeholder="${h?'自分のことばで書く（暴言はNG）':'自分のことばで書く'}" autocomplete="off" aria-describedby="cheer-${k}-n"><small class="u-count" id="cheer-${k}-n" aria-live="polite">0/60字</small>`}
       </div>
       <p class="err" role="status"></p>
       <button type="button" class="wx-btn u-cta" data-send disabled>${prep?'応援する':h?'辛口を送る':'応援を送る'}</button>
@@ -1299,7 +1300,7 @@ async function renderFeed(){
     if(e.target.closest('[data-report]')){openReportSheet({type:'goal',goalId:f.id,targetUid:f.ownerUid,name:f.ownerName,text:f.text,after:()=>renderFeed()});return}
     const inp=top.querySelector('input'),send=top.querySelector('[data-send]'),err=top.querySelector('.err');
     const row=e.target.closest('.u-row');
-    if(row){top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x===row));if(inp)inp.value=row.dataset.v;send.disabled=false;err.textContent='';return}
+    if(row){top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x===row));if(inp){inp.value=row.dataset.v;countCheer(top,inp)}send.disabled=false;err.textContent='';return}
     if(f.kind==='prep'){ // 用意したカード：印を出して次へ進むだけ（送信・保存・件数なし）
       if(e.target.closest('[data-skip]')){d.fly(1);return}
       if(e.target.closest('[data-send]')){top.querySelectorAll('button').forEach(x=>x.disabled=true);top.querySelector('.stamp').classList.add('on');setTimeout(()=>{if(top.isConnected)d.fly(1)},550)}
@@ -1307,9 +1308,11 @@ async function renderFeed(){
     }
     if(e.target.closest('[data-send]')) submit(top,inp,err);
   });
-  host.addEventListener('input',e=>{const top=cardTop();if(!top||e.target.tagName!=='INPUT')return;top.querySelector('[data-send]').disabled=!e.target.value.trim();top.querySelector('.err').textContent='';top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===e.target.value))});
+  host.addEventListener('input',e=>{const top=cardTop();if(!top||e.target.tagName!=='INPUT')return;top.querySelector('[data-send]').disabled=!e.target.value.trim();top.querySelector('.err').textContent='';top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===e.target.value));countCheer(top,e.target)});
   host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const top=cardTop();submit(top,e.target,top.querySelector('.err'))}});
   draw();
+  // B2-20261224-02：60字の上限を見せる（貼りつけで切れたときも分かるように）
+  function countCheer(top,inp){const c=top.querySelector('.u-count');if(!c||!inp)return;const n=inp.value.length,m=+inp.maxLength||60;c.textContent=n>=m?m+'字までです（ここから先は入りません）':n+'/'+m+'字';c.classList.toggle('max',n>=m)}
   async function submit(top,inp,err){
     const v=inp.value.trim(); if(!v)return;
     const f=items[d.i]; if(!f)return;
