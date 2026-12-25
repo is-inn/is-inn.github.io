@@ -1593,7 +1593,7 @@ function showAuth(mode){
   const ab=document.getElementById('acctBtn'); if(ab) ab.hidden=true;
   const bb=document.getElementById('bellBtn'); if(bb) bb.hidden=true;
   layer.innerHTML=`<div class="auth"><form class="auth-box" id="af" novalidate>
-    <div class="brand"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><h2>つながる目標</h2><p class="sub">自分の目標に毎日応援が届く</p></div>
+    <div class="brand"><img class="logo-icon" src="${LOGO_SRC}" alt="" aria-hidden="true"><h2>つながる目標</h2><p class="sub">自分の目標に毎日応援が届く</p><p class="sub" style="font-size:12px;line-height:1.7;max-width:300px">友達がいなくても、応援が届きます。目標は最初は非公開で、辛口は選んだ目標だけ、運営から届きます。</p></div>
     <div class="auth-tabs" role="tablist">
       <button type="button" role="tab" aria-selected="${isLogin}" data-m="login">ログイン</button>
       <button type="button" role="tab" aria-selected="${!isLogin}" data-m="signup">新規登録</button>
