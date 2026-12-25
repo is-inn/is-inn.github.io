@@ -1702,7 +1702,7 @@ function openAccount(){
       <div class="pf-stat"><span>応援の連続日数</span><b>${currentStreak()}<small>日</small></b></div>
     </div>
     <button type="button" class="btn" id="ac-invite" style="width:100%;margin:0 0 16px">友達を招待</button>
-    <label class="field"><span>ニックネーム（ほかの人に表示されます）</span><input id="ac-name" maxlength="16" placeholder="なまえ" value="${esc(S&&S.name||'')}"></label>
+    <label class="field"><span>ニックネーム（ほかの人に表示されます）</span><input id="ac-name" maxlength="16" placeholder="なまえ" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S&&S.name||'')}"></label>
     <p class="lead" style="margin:-6px 0 16px">ログイン中: <b style="color:var(--ink)">${esc(acctEmail)}</b></p>
     ${(()=>{const fs=S?Object.entries(S.friends||{}):[];return `<div class="field"><span>友達（${fs.length}人）</span>${fs.length?`<div class="blocklist">${fs.map(([u,f])=>`<div class="blockrow"><button type="button" class="frow" data-friend="${esc(u)}">${avSpan(f.n,f.a)}<span>${esc(f.n)}</span><small>見る ›</small></button><button type="button" data-unfriend="${esc(u)}">解除</button></div>`).join('')}</div>`:'<p class="nempty" style="text-align:left;padding:4px 0 10px">応援してくれた人の応援カードから「フォロー」できます</p>'}</div>`})()}
     ${(()=>{const ks=S?Object.keys(S.blocked||{}):[];return ks.length?`<div class="field"><span>ブロック中のユーザー</span><div class="blocklist">${ks.map(u=>`<div class="blockrow"><span>${esc(S.blocked[u]||'ユーザー')}</span><button type="button" data-unblock="${esc(u)}">解除</button></div>`).join('')}</div></div>`:''})()}
