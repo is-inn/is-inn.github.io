@@ -80,16 +80,11 @@ a.btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;color:var(--muted);font-size:.9rem}
 .meta b{color:var(--ink)}
-.phone{justify-self:center;width:min(290px,82vw);max-width:100%;background:linear-gradient(170deg,var(--panel),var(--surface));border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
-.ph-top{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700}
-.dot{width:28px;height:28px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff}
-.ph-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
-.ph-card small{color:var(--muted)}
-.goal{font-weight:700}
-.streak{font-size:.74rem;font-weight:700;color:var(--coral);margin-top:6px}
-.cheer{display:flex;align-items:center;gap:8px}
-.cheer .av{width:26px;height:26px;border-radius:999px;background:var(--panel);display:grid;place-items:center;font-size:14px}
-.cheer b{font-size:.84rem}
+a.btn.hero-cta{width:100%;max-width:420px;justify-content:center;min-height:54px;font-size:1.05rem;background:#2f55e4;border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.shot{margin:0;justify-self:center;width:min(360px,100%)}
+.shot figcaption{font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.shot-frame{border:2.5px solid var(--ink);border-bottom:none;border-radius:26px 26px 0 0;overflow:hidden;background:#edf0f6;line-height:0}
+.shot-frame img{display:block;width:100%;height:auto}
 section{padding-block:52px}
 .sec-head{max-width:40ch;margin-bottom:28px}
 .sec-head h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:900}
@@ -120,7 +115,10 @@ footer a:hover{text-decoration:underline}
 @media (max-width:760px){
   .hero-grid,.band{grid-template-columns:1fr}
   .steps,.feat{grid-template-columns:1fr}
-  .phone{order:-1}
+  .hero{padding-block:28px 0}
+  .hero-grid{gap:20px}
+  .hero h1{font-size:2.35rem}
+  .shot{width:100%}
   .band{padding:28px}
   section{padding-block:40px}
 }
@@ -140,33 +138,16 @@ footer a:hover{text-decoration:underline}
       <span class="badge">👏 目標に、毎日応援が届く習慣化アプリ</span>
       <h1>目標に、<br>毎日応援が届く。</h1>
       <p class="sub">続けたい気持ちに、毎日ひとこと。</p>
-      <p class="lead">目標を書いて、毎日の一歩を記録する。続けるたびに応援が届いて、連続日数が見えます。辛口で燃えたい人は、ロック付きの逆境プランも選べます。</p>
+      <p class="lead">目標を書いて、毎日の一歩を記録する。続けるたびに応援が届いて、連続日数が見えます。</p>
       <div class="cta-row">
-        <a class="btn" href="https://apps.apple.com/app/apple-store/id6828425683?pt=129406874&amp;ct=lp&amp;mt=8" target="_blank" rel="noopener">無料でアプリを使ってみる</a>
-        <a class="btn ghost" href="#how">つかい方を見る</a>
+        <a class="btn hero-cta" href="https://apps.apple.com/app/apple-store/id6828425683?pt=129406874&amp;ct=lp&amp;mt=8" target="_blank" rel="noopener">無料でアプリを使ってみる</a>
       </div>
       <p class="cta-note">App Store へ移動します（iOS・無料）</p>
-      <div class="meta">
-        <span>💴 <b>無料</b></span><span>📱 <b>iOS</b></span>
-        <span>👏 <b>応援</b></span><span>🔥 <b>辛口（ロック付き）</b></span>
-      </div>
     </div>
-    <div class="phone" aria-hidden="true">
-      <div class="ph-top"><span class="dot">🎯</span> つながる目標</div>
-      <div class="ph-card">
-        <div class="goal">毎朝30分、英語を続ける</div>
-        <small>今日やった：単語100個 ✅</small>
-        <div class="streak">🔥 5日つづいている</div>
-      </div>
-      <div class="ph-card">
-        <small>仲間からの応援</small>
-        <div class="cheer" style="margin-top:8px"><span class="av">👏</span><b>その調子！明日も続けよう</b></div>
-      </div>
-      <div class="ph-card">
-        <small>辛口が1件とどいています</small>
-        <div class="cheer" style="margin-top:8px"><span class="av">🔒</span><b>見る？（同意して長押し）</b></div>
-      </div>
-    </div>
+    <figure class="shot">
+      <figcaption>↓ 実際のアプリ画面</figcaption>
+      <div class="shot-frame"><img src="img/hero-home.png" width="660" height="880" alt="つながる目標のホーム画面。マイ目標のカード3枚に「今日やった」と応援の数が並ぶ" decoding="async"></div>
+    </figure>
   </div>
 </header>
 
