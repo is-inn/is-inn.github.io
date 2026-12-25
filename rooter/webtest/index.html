@@ -668,7 +668,8 @@ const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?Math.floor(n):0}
 const short=g=>g.length>14?g.slice(0,14)+'…':g;
 const fill=(t,g)=>t.replace('{g}',short(g));
 const fillL=(t,l)=>t.replace('{l}',short(l));
-const daysLeft=due=>Math.max(0,Math.ceil((new Date(due+'T23:59:59')-now())/864e5));
+// B2-20261225-19：今日0時→期限日0時の「暦日の差」で数える（時刻ぶんの端数で+1日ずれないように）。期限日と「あと◯日」を一致させる
+const daysLeft=due=>{const t=new Date(now()),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(),[y,m,dd]=due.split('-').map(Number),b=new Date(y,m-1,dd).getTime();return Math.max(0,Math.round((b-a)/864e5));};
 // RT-014 A-1：期限なしの目標（due が空）でも壊れない表示
 const leftText=due=>due?`あと${daysLeft(due)}日`:'期限なし';
 const ago=t=>{const m=Math.round((now()-t)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
@@ -1265,7 +1266,7 @@ async function renderFeed(){
   const host=document.getElementById('fdeck');
   const small=view.querySelector('.sec-h small');
   const realN=items.length; // ここまでが本物の利用者の目標
-  if(!realN) host.insertAdjacentHTML('beforebegin',`<p class="feed-note">${dailyLeft()<=0?`今日の${DAILY_MAX}件をすべて送りました。また明日、応援を届けましょう。`:'いま応援できる、ほかの人の目標はありません。時間をおくと届きます。'}</p>`);
+  if(!realN) host.insertAdjacentHTML('beforebegin',`<p class="feed-note">${dailyLeft()<=0?`今日の${DAILY_MAX}件をすべて送りました。また明日、応援を届けましょう。`:'いま応援できる、ほかの人の目標はありません。下にあるのは、使い方を試せる見本のカード（◯）です。時間をおくと、ほかの人の目標が届きます。'}</p>`);
   items=[...items,...prepGoals()];
   const leftLabel=()=>realN-d.i>0?`残り${realN-d.i}枚 · 今日あと${dailyLeft()}件`:'';
   const done={};
