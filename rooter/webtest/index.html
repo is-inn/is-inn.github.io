@@ -802,7 +802,11 @@ function bindSwipe(el,next,prev){
 // ⑦ 活動の記録：実データ（logs＝日付＋内容）を表示。科目・取り組み時間はデータにある場合のみ表示
 function recRows(g){
   const logs=[...(g.logs||[])].reverse().slice(0,6);
-  if(!logs.length) return `<div class="rempty">まだ記録はありません。<br>「今日やった」を押すと、ここに残ります。</div>`;
+  if(!logs.length){ // B2-20261225-06：記録できない目標（見本・達成済み）では「今日やった」を押せと案内しない
+    if(g.sample) return `<div class="rempty">これは見本の目標です。自分の目標をつくると、「今日やったことを記録する」で毎日の記録を残せます。</div>`;
+    if(g.achieved) return `<div class="rempty">まだ記録はありません。</div>`;
+    return `<div class="rempty">まだ記録はありません。<br>「今日やったことを記録する」を押すと、ここに残ります。</div>`;
+  }
   return logs.map(l=>{
     const d=new Date(l.day+'T00:00:00'), md=(d.getMonth()+1)+'/'+d.getDate(), w=DOW[d.getDay()];
     const subj=l.subj||'', content=l.text||'', min=Number(l.min)>0?Math.floor(l.min):0;
@@ -857,6 +861,7 @@ function renderHome(){
     </div>
     <div id="wxpane"></div>
     <button class="glass wx-calc" id="wx-cal">${CAL_SVG}<span>カレンダー</span><span class="ar">${CHEV_SVG}</span></button>
+    ${(!g.achieved&&!g.sample&&!todayLog(g))?`<button class="wx-btn u-cta u-rec" id="u-rec">今日やったことを記録する</button>`:''}
     <div class="glass wx-rec">
       <div class="rh">${BOOK_SVG}<b>活動の記録</b><button class="rall" id="wx-all">すべて見る ${CHEV_SVG}</button></div>
       ${recRows(g)}
@@ -866,6 +871,7 @@ function renderHome(){
   document.getElementById('wx-menu').onclick=()=>openGoalMenu(g);
   document.getElementById('wx-cal').onclick=()=>go('calendar',{id:g.id});
   const wa=document.getElementById('wx-all'); if(wa) wa.onclick=()=>go('calendar',{id:g.id});
+  const hr=document.getElementById('u-rec'); if(hr) hr.onclick=()=>openRecord(g); // B2-20261225-06：ホームからも「今日やった」を記録できる
   const switchGoal=dir=>{const n=homeIdx+dir;if(n>=0&&n<gs.length){homeIdx=n;homeTab='cheer';renderHome()}};
   const gp=document.getElementById('g-prev'); if(gp) gp.onclick=()=>switchGoal(-1);
   const gn=document.getElementById('g-next'); if(gn) gn.onclick=()=>switchGoal(1);
@@ -974,7 +980,7 @@ function mountDeck(host,{items,cls,card,start=0,canSwipe,onEnd,endHtml,hint,onMo
 /* ---------- detail（RT-021 B：届いた応援・辛口だけ。今日の記録とカレンダーは calendar 画面、達成は「…」の中） ---------- */
 const BACK_BTN='<button type="button" class="wx-menu u-back" id="back" aria-label="もどる">'+CHEV_SVG+'</button>';
 const uRow=(t,on,sub)=>`<button type="button" class="u-row" data-v="${esc(t)}" aria-pressed="${!!on}"><i>${ICON.check}</i><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
-const rerenderGoal=()=>{if(route.name==='calendar')renderCalendar();else if(route.name==='detail')renderDetail();};
+const rerenderGoal=()=>{if(route.name==='home')renderHome();else if(route.name==='calendar')renderCalendar();else if(route.name==='detail')renderDetail();};
 function renderDetail(){
   const g=S.goals.find(x=>x.id===route.id); if(!g){go('home');return}
   const tab=(route.tab==='harsh'&&g.harshOn)||!g.cheerOn?'harsh':'cheer';
@@ -1331,7 +1337,7 @@ async function renderFeed(){
       if(lg){ S.givenLog[f.id]=dayKey(now()); save(); err.textContent='この目標には今日もう応援を送っています'; setTimeout(()=>{done[d.i]=true;d.fly(1)},900); return; }
       err.textContent='送信に失敗しました。もう一度お試しください'; top.querySelectorAll('button,input').forEach(x=>x.disabled=false); return;
     }
-    done[d.i]=true; if(lg){ S.givenLog[f.id]=dayKey(now()); S.sent++; } else if(h) S.givenH[f.id]=true; else { S.given[f.id]=true; S.sent++; }
+    done[d.i]=true; if(lg){ S.givenLog[f.id]=dayKey(now()); S.sent++; } else if(h){ S.givenH[f.id]=true; S.sent++; } else { S.given[f.id]=true; S.sent++; } // B2-20261225-04：辛口送信も「送った応援」に数える（連続日数・残り枚数と同じ扱い）
     useDaily(); countCheerDay(); save(); publishProfile();
     top.querySelector('.stamp').classList.add('on');
     setTimeout(()=>d.fly(1,()=>{if(small)small.textContent=leftLabel()}),550);
@@ -1702,6 +1708,7 @@ function openAccount(){
     ${(()=>{const ks=S?Object.keys(S.blocked||{}):[];return ks.length?`<div class="field"><span>ブロック中のユーザー</span><div class="blocklist">${ks.map(u=>`<div class="blockrow"><span>${esc(S.blocked[u]||'ユーザー')}</span><button type="button" data-unblock="${esc(u)}">解除</button></div>`).join('')}</div></div>`:''})()}
     <div class="sheet-actions"><button class="btn" id="ac-logout">ログアウト</button><button class="btn primary" id="ac-save">保存して閉じる</button></div>
     <p style="text-align:center;margin:18px 0 0"><button type="button" id="ac-delete" style="background:none;border:0;color:#FF9BA6;font-size:13px;text-decoration:underline;padding:6px">${SHOW_DELETE?'アカウントを削除する':'アカウントの削除を依頼する'}</button></p>
+    <p class="lead" style="text-align:center;margin:4px 0 0;font-size:12px"><a href="${POLICY_URL}">プライバシーポリシー</a></p>
   </div></div>`;
   const close=()=>layer.innerHTML='';
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
@@ -1722,6 +1729,8 @@ function openAccount(){
     const v=cleanName(document.getElementById('ac-name').value);
     // RT-015 なりすまし名前：運営・公式などを名乗る名前は使えない（サーバーのルールでも拒否）
     if(v&&reservedName(v)){ toastMsg('「運営」「公式」などを含む名前は使えません'); return; }
+    // B2-20261225-08：空白だけ（見えない文字だけ）の名前は、無言で閉じず案内を出して止める（まなびの科目名ガードと同水準）
+    if(!v&&document.getElementById('ac-name').value.length){ toastMsg('空白だけの名前は使えません'); return; }
     if(v&&S){ S.name=v; save(); publishProfile(); }
     close();
   };
@@ -2177,7 +2186,7 @@ async function sendToFriend(g,uid,kind,text){
     else await window.__sendCheer(g.id,text,S.name,S.avatarS,true);
   }catch(e){ console.error('friend send failed',e); toastMsg('送れませんでした。時間をおいてお試しください'); return; }
   useDaily(`${g.id}:${kind}`);
-  if(kind==='cheer') S.sent++;
+  if(kind==='cheer'||kind==='harsh') S.sent++; // B2-20261225-04：辛口も「送った応援」に数える（連続日数と同じ扱い。いいねは数えない）
   if(kind!=='like') countCheerDay();
   save(); publishProfile();
   const label={like:'いいね',cheer:'応援',harsh:'辛口コメント'}[kind];
