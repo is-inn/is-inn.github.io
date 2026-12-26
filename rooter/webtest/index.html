@@ -1054,7 +1054,8 @@ function openRecord(g){
     const v=document.getElementById('log-text').value.trim(), er=document.getElementById('log-err');
     if(!v){er.textContent='今日やったことをひとこと書いてください';return}
     if(hasBad(v)){er.textContent='不適切な表現が含まれています。書き直してください';return}
-    close(); doLog(g,v); rerenderGoal();
+    const ok=document.getElementById('lr-ok'); if(ok&&ok.disabled)return; if(ok)ok.disabled=true;
+    clickShield(400); close(); doLog(g,v); rerenderGoal();
   };
   setTimeout(()=>{const i=document.getElementById('log-text');if(i)i.focus()},50);
 }
@@ -1407,7 +1408,7 @@ function openNew(tplIdx){
         if(!v.text){err.textContent='目標を書いてください';return}
         if(hasBad(v.text)){err.textContent='不適切な表現が含まれています。書き直してください';return}
       }
-      if(n===1&&!v.noDue&&!(v.due&&v.due>=plusDays(1))){err.textContent='明日より後の日にちをえらんでください';return}
+      if(n===1&&!v.noDue&&!(v.due&&v.due>=plusDays(1))){err.textContent='明日以降の日にちをえらんでください';return}
       if(n<2){n++;draw();return}
       if(!v.c&&!v.h){err.textContent='応援か辛口を1つ以上えらんでください';return}
       create();
@@ -2213,6 +2214,15 @@ async function sendToFriend(g,uid,kind,text){
 }
 
 /* ---------- 目標の達成・削除 ---------- */
+// B2-20261226-02：確認シート等を閉じた直後、二度押しの2発目が背後の下部タブや「＋」へ届くのを防ぐ。
+// 透明な膜をしばらく（既定400ms）全面に置いてクリックを吸収する。確定ボタンは押下時に無効化して二重実行も止める。
+function clickShield(ms){
+  const s=document.createElement('div');
+  s.style.cssText='position:fixed;inset:0;z-index:9999;background:transparent';
+  s.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();},true);
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),ms||400);
+}
 function confirmSheet({title,body,ok,no,danger,onOk}){
   layer.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" style="max-width:420px">
     <h2>${title}</h2><p class="lead" style="margin:0 0 18px">${body}</p>
@@ -2221,7 +2231,11 @@ function confirmSheet({title,body,ok,no,danger,onOk}){
   const close=()=>layer.innerHTML='';
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
   document.getElementById('cf-no').onclick=close;
-  document.getElementById('cf-ok').onclick=()=>{close();onOk();};
+  document.getElementById('cf-ok').onclick=function(){
+    if(this.disabled)return; this.disabled=true;
+    const no=document.getElementById('cf-no'); if(no)no.disabled=true;
+    clickShield(400); close(); onOk();
+  };
 }
 function openAchieve(g){
   confirmSheet({title:'目標を達成しましたか？',body:`「${esc(g.text)}」を達成済みにします。友達にも達成が知らされます。`,ok:'達成した！',onOk:async()=>{
