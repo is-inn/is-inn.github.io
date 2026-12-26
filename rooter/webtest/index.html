@@ -600,7 +600,7 @@ body.b-detail #view .msg{justify-content:center;text-align:center}
 const ICON = {
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>',
-  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
   flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>'
 };
 const CHEER_PEOPLE = [
@@ -912,7 +912,7 @@ function wxPane(host,g){
   }
   const list=g.cheers||[];
   if(!list.length){
-    host.innerHTML=`<div class="wx-mwrap"><div class="glass wx-mcard wx-cta"><p class="mt">${g.published||g.sample?'まだ応援は届いていません。<br>届くまで少し待ちましょう。':'この目標は非公開です。<br>公開すると、みんなから応援が届きます。'}</p>${g.published||g.sample?'':`<button class="wx-btn" id="wx-pub">みんなに公開する</button>`}</div></div><div class="wx-mfoot"></div>`;
+    host.innerHTML=`<div class="wx-mwrap"><div class="glass wx-mcard wx-cta"><p class="mt">${g.published||g.sample?'まだ応援は届いていません。<br>届くまで少し待ちましょう。':g.achieved?'達成おめでとうございます。<br>この目標は非公開のまま完了しました。':'この目標は非公開です。<br>公開すると、みんなから応援が届きます。'}</p>${g.published||g.sample||g.achieved?'':`<button class="wx-btn" id="wx-pub">みんなに公開する</button>`}</div></div><div class="wx-mfoot"></div>`;
     const pb=document.getElementById('wx-pub'); if(pb) pb.onclick=()=>go('detail',{id:g.id,tab:'cheer'});
     return;
   }
@@ -1176,7 +1176,7 @@ async function paneCheer(pane,g){
       <div class="who">${avSpan(c.n,c.a,c.c)}<div><b>${esc(c.n)}</b><small>${ago(c.at)}</small></div>${followBtnHtml(c)}</div>
       ${c.l?`<p class="onlog">今日の記録「${esc(short(c.l))}」への応援</p>`:''}
       <p class="msg">${esc(c.t)}</p>`,
-    endHtml:()=>g.cheers.length?`<b>応援をぜんぶ読みました</b><span>${g.cheers.length}人があなたを応援しています</span><button class="btn sun" id="again">もう一度めくる</button>`:(g.published||g.sample?`<b>まだ応援は届いていません</b><span>みんなのフィードに公開中。届くまで少し待ちましょう</span>`:`<b>まだ応援は届いていません</b><span>この目標は非公開です。上の「みんなに公開する」を押すと、ほかの人から応援が届きます</span>`),
+    endHtml:()=>g.cheers.length?`<b>応援をぜんぶ読みました</b><span>${g.cheers.length}人があなたを応援しています</span><button class="btn sun" id="again">もう一度めくる</button>`:(g.published||g.sample?`<b>まだ応援は届いていません</b><span>みんなのフィードに公開中。届くまで少し待ちましょう</span>`:g.achieved?`<b>達成した目標です</b><span>非公開のまま完了しました</span>`:`<b>まだ応援は届いていません</b><span>この目標は非公開です。上の「みんなに公開する」を押すと、ほかの人から応援が届きます</span>`),
     onEnd:s=>{const a=s.querySelector('#again');if(a)a.onclick=()=>{deckPos[key]=0;renderDetail()}},
     hint:'左右にスワイプしてめくる<br>一部のカードは運営からお届けしています',onMove:i=>deckPos[key]=i});
   d.stage.addEventListener('click',e=>{
@@ -1419,6 +1419,10 @@ function openNew(tplIdx){
     // 5分後に運営の自動カード（一般的な名前・1日で消える）が2件ずつ届く（applyAutoComments）
     const g={id:'g'+now()+Math.random().toString(36).slice(2,7),text,due:due||'',noDue:!due,cheerOn:c,harshOn:h,unlocked:false,fire:0,cheers:[],harsh:[],pending:0,created:now(),autoAt:now()+AUTO_DELAY};
     const pub=v.pub;
+    // B2-20261226-10：作成時すでに期限30日以内なら「期限30日前のお知らせ」の対象外にする（この通知は「作ったときに30日より先だった目標だけ」が対象）。n30 を立てておかないと、作成時には出ず次のリロードで checkDeadlines が遅れて期限通知を生成し、バッジだけが増えて見える
+    if(g.due&&daysLeft(g.due)<=30) g.n30=true;
+    // B2-20261226-07：マイ目標は created の新しい順で並ぶ＝新規目標は先頭(index 0)。作成後は homeIdx を先頭に戻し、戻ったとき作成前の位置ではなく新規目標が表示されるようにする
+    homeIdx=0;
     S.goals.push(g);notify('goal',`「${short(text)}」を目標に設定しました`);save();close();
     setTimeout(applyAutoComments,AUTO_DELAY+1000);
     // RT-014 B：既定は非公開（記録だけ）。公開は任意（作成時のチェック or 詳細の「みんなに公開する」）
