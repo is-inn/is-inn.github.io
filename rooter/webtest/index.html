@@ -712,6 +712,18 @@ const save=()=>{
   _saveT=setTimeout(()=>{ if(window.__saveState&&S) window.__saveState(S); },600);
   postLogState();
 };
+// RT 12/25 再確認4（低）：ブラウザで2つのタブを開くと、古いタブの保存が新しいタブの sent・given を丸ごと上書きしていた。
+// 別のタブが保存したら（localStorage の storage イベント）、このタブの S を読み直して描き直す。サーバーへの保存のしかたは変えない。
+window.addEventListener('storage',e=>{
+  if(!S||e.key!==cacheKey||!e.newValue) return;
+  let next; try{ next=JSON.parse(e.newValue); }catch(_){ return; }
+  if(!next||typeof next!=='object') return;
+  S=next;
+  // 入力中は描き直さない（打っている文字や、押そうとした送信ボタンを消さない）。数は次に画面が切り替わるときに出る
+  const a=document.activeElement;
+  if(a&&view.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+  render();
+});
 // アプリ本体（スマホ側）への連絡。ブラウザで開いたときは何もしない
 const toNative=(m)=>{ try{ if(window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m)); }catch(e){} };
 
