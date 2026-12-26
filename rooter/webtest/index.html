@@ -1709,7 +1709,7 @@ function openAccount(){
     ${(()=>{const ks=S?Object.keys(S.blocked||{}):[];return ks.length?`<div class="field"><span>ブロック中のユーザー</span><div class="blocklist">${ks.map(u=>`<div class="blockrow"><span>${esc(S.blocked[u]||'ユーザー')}</span><button type="button" data-unblock="${esc(u)}">解除</button></div>`).join('')}</div></div>`:''})()}
     <div class="sheet-actions"><button class="btn" id="ac-logout">ログアウト</button><button class="btn primary" id="ac-save">保存して閉じる</button></div>
     <p style="text-align:center;margin:18px 0 0"><button type="button" id="ac-delete" style="background:none;border:0;color:#FF9BA6;font-size:13px;text-decoration:underline;padding:6px">${SHOW_DELETE?'アカウントを削除する':'アカウントの削除を依頼する'}</button></p>
-    <p class="lead" style="text-align:center;margin:4px 0 0;font-size:12px"><a href="${POLICY_URL}">プライバシーポリシー</a></p>
+    <p class="lead" style="text-align:center;margin:4px 0 0;font-size:12px"><a href="${SUPPORT_URL}">困ったとき・お問い合わせ</a>　<a href="${POLICY_URL}">プライバシーポリシー</a></p>
   </div></div>`;
   const close=()=>layer.innerHTML='';
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
@@ -1752,6 +1752,8 @@ function openAccount(){
 const SHOW_DELETE=false;
 const DELETE_REQUEST_TO='test@example.invalid'; // ポリシー11章のお問い合わせ先と同じ
 const POLICY_URL='https://is-inn.github.io/privacy-policy/mokuhyou-comment/privacy/';
+// ユーザー目線 12/26 00:00：困ったときの窓口がアプリ内に無い → サポートページ（運営・連絡先・通報の案内）へ
+const SUPPORT_URL='https://is-inn.github.io/privacy-policy/mokuhyou-comment/';
 function openDeleteRequest(){
   const subject='【つながる目標】アカウント削除の依頼';
   const body=`アカウントの削除を依頼します。\n\nログイン中のメールアドレス：${acctEmail||''}\n\n（このまま送信してください。運営が確認のうえ、目標・応援・プロフィール・ログイン用アカウントを削除し、メールでお知らせします）`;
@@ -1765,6 +1767,7 @@ function openDeleteRequest(){
       <li>プロフィール（ニックネーム・写真）・友達のつながり・通知</li>
       <li>ログイン用のアカウント（${esc(acctEmail)}）</li>
     </ul>
+    <p class="lead" style="margin-top:-4px">残るもの：あなたが送った通報の記録（安全のため運営が保管します）。消したデータは元に戻せません。</p>
     <p class="lead">メールが開かないときは <b style="color:var(--ink)">${esc(DELETE_REQUEST_TO)}</b> まで、ログイン中のメールアドレスを書いてお送りください。<br><a href="${POLICY_URL}">プライバシーポリシー（7. データの削除）</a></p>
     <div class="sheet-actions"><button class="btn" id="dr-cancel">やめる</button><a class="btn primary" id="dr-go" href="${href}" style="background:#c0392b;border-color:#c0392b;color:#fff;text-align:center;text-decoration:none">メールで削除を依頼する</a></div>
   </div></div>`;
@@ -1784,6 +1787,7 @@ function openDeleteAccount(){
       <li>プロフィール（ニックネーム・写真）・友達のつながり・通知</li>
       <li>ログイン用のアカウント（${esc(acctEmail)}）</li>
     </ul>
+    <p class="lead" style="margin-top:-4px">残るもの：あなたが送った通報の記録（安全のため運営が保管します）。</p>
     <label class="field"><span>確認のため、パスワードを入力してください</span><input id="del-pw" type="password" autocomplete="current-password" placeholder="パスワード"></label>
     <p class="lead" id="del-msg" style="color:#FF9BA6;min-height:1em"></p>
     <div class="sheet-actions"><button class="btn" id="del-cancel">やめる</button><button class="btn primary" id="del-go" style="background:#c0392b;border-color:#c0392b;color:#fff">削除する</button></div>
