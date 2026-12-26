@@ -1040,7 +1040,8 @@ function openRecord(g){
   layer.innerHTML=`<div class="scrim" id="scrim"><form class="sheet uni-sheet u-step" id="logf" style="height:auto" aria-labelledby="lr-h">
     <div class="u-sh"><span style="width:42px"></span><button type="button" class="wx-menu" id="lr-x" aria-label="とじる">✕</button></div>
     <h2 id="lr-h">今日やったこと</h2><p class="u-sub">ひとことで大丈夫です</p>
-    <textarea id="log-text" rows="2" maxlength="40" placeholder="例：英単語を30個おぼえた"></textarea>
+    <textarea id="log-text" rows="2" maxlength="40" placeholder="例：英単語を30個おぼえた" aria-describedby="log-count"></textarea>
+    <small class="u-count" id="log-count" aria-live="polite">0/40字</small>
     <div class="u-chips">${['ちょっとだけ進めた','予定どおりできた','いつもより多くできた'].map(q=>`<button type="button" data-logq>${q}</button>`).join('')}</div>
     <p class="err" id="log-err" role="status"></p>
     <button class="wx-btn u-cta" id="lr-ok">記録する</button>
@@ -1049,6 +1050,11 @@ function openRecord(g){
   document.getElementById('lr-x').onclick=close;
   document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
   layer.querySelectorAll('[data-logq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('log-text'),b.textContent));
+  // B2-20261227-03 進捗記録の字数カウンタ（応援コメント60字と同型・無言切り詰めを見えるように）
+  const logCountEl=document.getElementById('log-count');
+  const updLogCount=()=>{const i=document.getElementById('log-text');if(!i||!logCountEl)return;const n=i.value.length,m=+i.maxLength||40;logCountEl.textContent=n>=m?m+'字までです（ここから先は入りません）':n+'/'+m+'字';logCountEl.classList.toggle('max',n>=m)};
+  const logInput=document.getElementById('log-text'); if(logInput)logInput.addEventListener('input',updLogCount);
+  layer.querySelectorAll('[data-logq]').forEach(b=>b.addEventListener('click',updLogCount));
   document.getElementById('logf').onsubmit=e=>{
     e.preventDefault();
     const v=document.getElementById('log-text').value.trim(), er=document.getElementById('log-err');
@@ -1376,7 +1382,7 @@ function openNew(tplIdx){
       <div class="u-opt">${PRESET.map(([d,l])=>uRow(l,!v.noDue&&v.due===plusDays(d),jpDate(plusDays(d)))).join('')}${uRow('期限なし',v.noDue,'ずっと続ける')}</div>
       <p class="u-sub" style="margin:18px 0 8px">日にちで決める</p><input class="u-in" type="date" id="goal-due" value="${v.noDue?plusDays(30):v.due}" min="${plusDays(1)}" aria-label="期限の日にち">`,
     ()=>`<h2 id="nf-h">どんな声がほしい？</h2><p class="u-sub">両方えらべます</p>
-      <div class="u-opt">${uRow('応援',v.c,'はげましのことばが届く')}${uRow('辛口',v.h,'きびしいことば。ロック付きで、見るかは自分で決める')}</div>
+      <div class="u-opt">${uRow('応援',v.c,'はげましのことばが届く')}${uRow('辛口',v.h,'辛口コメント。ロック付きで、見るかは自分で決める')}</div>
       <div class="u-opt" style="margin-top:14px">${uRow('みんなに公開する',v.pub,'公開すると、ほかの人から届きます。あとからでも公開できます')}</div>`
   ];
   const draw=()=>{
