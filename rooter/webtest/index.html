@@ -674,6 +674,9 @@ const daysLeft=due=>{const t=new Date(now()),a=new Date(t.getFullYear(),t.getMon
 const leftText=due=>due?`あと${daysLeft(due)}日`:'期限なし';
 const ago=t=>{const m=Math.round((now()-t)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'};
 const plusDays=d=>{const x=new Date(now()+d*864e5);const p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`};
+// 字数カウンタの表示（司令塔12/27 11:20決定）：①上限に達してもカウンタは消さず案内と並べる ②入らないときも案内を必ず出す。数え方は現状どおり（UTF-16単位）。
+// 残り1字（＝絵文字は2字分で入らない）になった時点で先に案内を出す。弾かれた入力はイベントが出ないため、予防的に出すのが確実。
+const countText=(n,m)=>n>=m?n+'/'+m+'字 ・ これ以上は入りません':n===m-1?n+'/'+m+'字 ・ あと1字（絵文字は入りません）':n+'/'+m+'字';
 
 function makeComments(g, kind, k=5){
   if(kind==='cheer') return pick(CHEER_PEOPLE,k).map((p,i)=>({n:p.n,c:p.c,t:fill(CHEERS[(i+Math.floor(Math.random()*8))%8],g),at:now()-(i+1)*37e5}));
@@ -1052,7 +1055,7 @@ function openRecord(g){
   layer.querySelectorAll('[data-logq]').forEach(b=>b.onclick=()=>addQuickLog(document.getElementById('log-text'),b.textContent));
   // B2-20261227-03 進捗記録の字数カウンタ（応援コメント60字と同型・無言切り詰めを見えるように）
   const logCountEl=document.getElementById('log-count');
-  const updLogCount=()=>{const i=document.getElementById('log-text');if(!i||!logCountEl)return;const n=i.value.length,m=+i.maxLength||40;logCountEl.textContent=n>=m?m+'字までです（ここから先は入りません）':n+'/'+m+'字';logCountEl.classList.toggle('max',n>=m)};
+  const updLogCount=()=>{const i=document.getElementById('log-text');if(!i||!logCountEl)return;const n=i.value.length,m=+i.maxLength||40;logCountEl.textContent=countText(n,m);logCountEl.classList.toggle('max',n>=m)};
   const logInput=document.getElementById('log-text'); if(logInput)logInput.addEventListener('input',updLogCount);
   layer.querySelectorAll('[data-logq]').forEach(b=>b.addEventListener('click',updLogCount));
   document.getElementById('logf').onsubmit=e=>{
@@ -1338,7 +1341,7 @@ async function renderFeed(){
   host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const top=cardTop();submit(top,e.target,top.querySelector('.err'))}});
   draw();
   // B2-20261224-02：60字の上限を見せる（貼りつけで切れたときも分かるように）
-  function countCheer(top,inp){const c=top.querySelector('.u-count');if(!c||!inp)return;const n=inp.value.length,m=+inp.maxLength||60;c.textContent=n>=m?m+'字までです（ここから先は入りません）':n+'/'+m+'字';c.classList.toggle('max',n>=m)}
+  function countCheer(top,inp){const c=top.querySelector('.u-count');if(!c||!inp)return;const n=inp.value.length,m=+inp.maxLength||60;c.textContent=countText(n,m);c.classList.toggle('max',n>=m)}
   async function submit(top,inp,err){
     const v=inp.value.trim(); if(!v)return;
     const f=items[d.i]; if(!f)return;
@@ -1394,7 +1397,7 @@ function openNew(tplIdx){
       <button class="wx-btn u-cta" id="nf-go">${n<2?'つぎへ':'この目標を作る'}</button>
     </form></div>`;
     const err=document.getElementById('nf-err'), ta=document.getElementById('goal-text'), due=document.getElementById('goal-due');
-    const updGoalCount=()=>{if(!ta)return;const el=document.getElementById('goal-count');if(!el)return;const nn=ta.value.length,m=+ta.maxLength||50;el.textContent=nn>=m?m+'字までです（ここから先は入りません）':nn+'/'+m+'字';el.classList.toggle('max',nn>=m)};
+    const updGoalCount=()=>{if(!ta)return;const el=document.getElementById('goal-count');if(!el)return;const nn=ta.value.length,m=+ta.maxLength||50;el.textContent=countText(nn,m);el.classList.toggle('max',nn>=m)};
     document.getElementById('nf-cancel').onclick=close;
     document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
     document.getElementById('nf-prev').onclick=()=>{if(n>0){n--;draw()}};
