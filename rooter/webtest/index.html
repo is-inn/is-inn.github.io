@@ -1375,7 +1375,8 @@ function openNew(tplIdx){
   const close=()=>layer.innerHTML='';
   const steps=[
     ()=>`<h2 id="nf-h">どんな目標？</h2><p class="u-sub">短いことばで書きましょう</p>
-      <textarea id="goal-text" rows="2" maxlength="50" placeholder="例：3か月で5kg痩せる">${esc(v.text)}</textarea>
+      <textarea id="goal-text" rows="2" maxlength="50" placeholder="例：3か月で5kg痩せる" aria-describedby="goal-count">${esc(v.text)}</textarea>
+      <small class="u-count" id="goal-count" aria-live="polite">0/50字</small>
       <p class="u-sub" style="margin:18px 0 0">見本から選ぶこともできます</p>
       <div class="u-chips" id="nf-tpl">${GOAL_TEMPLATES.map((t,i)=>`<button type="button" data-tpl="${i}" aria-pressed="${v.tpl===i}">${esc(tplText(t))}</button>`).join('')}</div>`,
     ()=>`<h2 id="nf-h">いつまで？</h2><p class="u-sub">まよったら1か月で大丈夫です</p>
@@ -1393,14 +1394,16 @@ function openNew(tplIdx){
       <button class="wx-btn u-cta" id="nf-go">${n<2?'つぎへ':'この目標を作る'}</button>
     </form></div>`;
     const err=document.getElementById('nf-err'), ta=document.getElementById('goal-text'), due=document.getElementById('goal-due');
+    const updGoalCount=()=>{if(!ta)return;const el=document.getElementById('goal-count');if(!el)return;const nn=ta.value.length,m=+ta.maxLength||50;el.textContent=nn>=m?m+'字までです（ここから先は入りません）':nn+'/'+m+'字';el.classList.toggle('max',nn>=m)};
     document.getElementById('nf-cancel').onclick=close;
     document.getElementById('scrim').onclick=e=>{if(e.target.id==='scrim')close()};
     document.getElementById('nf-prev').onclick=()=>{if(n>0){n--;draw()}};
     if(ta){
-      ta.oninput=()=>{v.text=ta.value;v.tpl=null;layer.querySelectorAll('[data-tpl]').forEach(x=>x.setAttribute('aria-pressed','false'));err.textContent=''};
+      ta.oninput=()=>{v.text=ta.value;v.tpl=null;layer.querySelectorAll('[data-tpl]').forEach(x=>x.setAttribute('aria-pressed','false'));err.textContent='';updGoalCount()};
+      updGoalCount();
       if(!v.text) setTimeout(()=>ta.focus(),50);
     }
-    layer.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{useTpl(+b.dataset.tpl);ta.value=v.text;layer.querySelectorAll('[data-tpl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));err.textContent=''});
+    layer.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{useTpl(+b.dataset.tpl);ta.value=v.text;layer.querySelectorAll('[data-tpl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));err.textContent='';updGoalCount()});
     if(due) due.onchange=()=>{if(due.value){v.due=due.value;v.noDue=false;draw()}};
     layer.querySelectorAll('.u-opt .u-row').forEach((b,k)=>b.onclick=()=>{
       if(n===1){ if(k<PRESET.length){v.due=plusDays(PRESET[k][0]);v.noDue=false} else v.noDue=true; }
