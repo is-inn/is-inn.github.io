@@ -1338,7 +1338,7 @@ async function renderFeed(){
     if(e.target.closest('[data-send]')) submit(top,inp,err);
   });
   host.addEventListener('input',e=>{const top=cardTop();if(!top||e.target.tagName!=='INPUT')return;top.querySelector('[data-send]').disabled=!e.target.value.trim();top.querySelector('.err').textContent='';top.querySelectorAll('.u-row').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===e.target.value));countCheer(top,e.target)});
-  host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const top=cardTop();submit(top,e.target,top.querySelector('.err'))}});
+  host.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;if(e.isComposing||e.keyCode===229)return;e.preventDefault();e.target.blur()}); // B2-20261228-06／RT-019：Enterでは送らない。IME変換確定(isComposing/keyCode 229)は素通り、確定Enterも入力欄を閉じる(blur)だけ＝「送る」ボタンへは移さない。送信は「送る」ボタンの明示クリックのみ（誤Enter・二度Enter・確認なし送信を防ぐ）
   draw();
   // B2-20261224-02：60字の上限を見せる（貼りつけで切れたときも分かるように）
   function countCheer(top,inp){const c=top.querySelector('.u-count');if(!c||!inp)return;const n=inp.value.length,m=+inp.maxLength||60;c.textContent=countText(n,m);c.classList.toggle('max',n>=m)}
@@ -1420,7 +1420,11 @@ function openNew(tplIdx){
         if(!v.text){err.textContent='目標を書いてください';return}
         if(hasBad(v.text)){err.textContent='不適切な表現が含まれています。書き直してください';return}
       }
-      if(n===1&&!v.noDue&&!(v.due&&v.due>=plusDays(1))){err.textContent='明日以降の日にちをえらんでください';return}
+      if(n===1&&!v.noDue){
+        // B2-20261228-05：日付欄を空／不正な日付にすると type=date の value は空になる。onchange(if(due.value)) が空を無視して v.due が前の値のまま残り、表示と実値がズレて案内なく進むのを防ぐ。空・不正なら止め、有効なら表示どおりの値を採用する
+        if(due){ if(!due.value){err.textContent='日にちをえらんでください';return} v.due=due.value; }
+        if(!(v.due&&v.due>=plusDays(1))){err.textContent='明日以降の日にちをえらんでください';return}
+      }
       if(n<2){n++;draw();return}
       if(!v.c&&!v.h){err.textContent='応援か辛口を1つ以上えらんでください';return}
       create();
