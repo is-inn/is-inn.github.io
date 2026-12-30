@@ -1645,9 +1645,12 @@ function showAuth(mode){
     <p class="auth-switch">${isLogin?'アカウントがない方は':'登録済みの方は'} <button type="button" class="link" data-m="${isLogin?'signup':'login'}">${isLogin?'新規登録する':'ログインする'}</button></p>
   </form></div>`;
   const err=document.getElementById('a-err');
-  layer.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>showAuth(b.dataset.m));
+  // 切替（タブ・切替リンク）を押すと showAuth で画面を作り直す。その直後に主ボタンへ当たる高速二度押しの誤爆を防ぐため、押した時刻を控える（B2-20261228-03）
+  layer.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ window.__authSwitchedAt=Date.now(); showAuth(b.dataset.m); });
   document.getElementById('af').onsubmit=async e=>{
     e.preventDefault();
+    // 切替の直後（500ms以内）の送信は、二度押しの2発目が作り直し後の主ボタンに当たった誤爆とみなして無視する（B2-20261228-03）
+    if(window.__authSwitchedAt && Date.now()-window.__authSwitchedAt<500){ return; }
     const email=document.getElementById('a-email').value.trim();
     const pw=document.getElementById('a-pw').value;
     const go=document.getElementById('a-go');
