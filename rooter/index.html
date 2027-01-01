@@ -202,6 +202,36 @@ footer a:hover{text-decoration:underline}
     <details><summary>アカウント登録は必要ですか？</summary><p>メールアドレスでの登録が必要です。目標は最初は非公開で、みんなに公開するかどうかはあとから自分で決められます。アカウントの削除はアプリの中からできます。</p></details>
   </div>
 </section>
+<section class="wrap share">
+  <div class="sec-head">
+    <span class="eyebrow">紹介する</span>
+    <h2>家族・友達に紹介する</h2>
+    <p>ボタンを押すと、文とリンクをコピーできます。</p>
+  </div>
+  <ol class="how">
+    <li><h3>家族に</h3><p class="st">目標を書くと、毎日ひとこと応援が届くアプリだよ。続いた日数も見える。無料・iPhone用（メール登録あり）→ https://is-inn.github.io/rooter/</p><button type="button" class="cp">コピーする</button></li>
+    <li><h3>友達に</h3><p class="st">目標を書いて、おたがいに応援できるアプリ。ひとりでも始められるよ。無料・iPhone用（メール登録あり）→ https://is-inn.github.io/rooter/</p><button type="button" class="cp">コピーする</button></li>
+    <li><h3>同じ目標の仲間に</h3><p class="st">勉強・筋トレ・ダイエットの目標に、応援が届くアプリ。「今日やった」を1タップで記録できるよ。無料・iPhone用（メール登録あり）→ https://is-inn.github.io/rooter/</p><button type="button" class="cp">コピーする</button></li>
+  </ol>
+  <p class="cpm" role="status" aria-live="polite"></p>
+</section>
+<style>.share .how{list-style:none;padding:0;margin:0;display:grid;gap:12px}.share .how li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px}.share .how h3{font-size:1.1rem;margin:0 0 .3em}.share .st{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere;color:var(--muted);font-size:.95rem}.share .cp{margin-top:12px;min-height:44px;padding:0 20px;border:2px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}.share .cpm{min-height:1.6em;margin-top:12px;font-weight:700}</style>
+<script>
+/* 紹介文のコピー。失敗したら文を選んだ状態にして、手でコピーしてもらう */
+(function(){
+  var m=document.querySelector('.share .cpm');
+  document.querySelectorAll('.share .cp').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=b.parentNode.querySelector('.st'),t=p.textContent.trim();
+      function pick(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);}
+      function ok(){b.textContent='コピーしました';m.textContent='';setTimeout(function(){b.textContent='コピーする';},3000);}
+      function ng(){pick();var d=false;try{d=document.execCommand('copy');}catch(e){}
+        if(d){getSelection().removeAllRanges();ok();}else{m.textContent='コピーできませんでした。選ばれている文を長押しして、コピーしてください。';}}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,ng);}else{ng();}
+    });
+  });
+})();
+</script>
 <section class="wrap">
   <div class="cta">
     <span class="eyebrow">はじめよう</span>
